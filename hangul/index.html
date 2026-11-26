@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="서당.zip">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="format-detection" content="telephone=no">
+<title>서당.zip · 한글 그림 변신</title>
+<style>
+  :root{
+    --paper:#FAF7F2;
+    --paper-2:#F2EADD;
+    --navy:#1E3A5F;
+    --cobalt:#2B5B9E;
+    --gold:#C9A227;
+    --wood:#8E5E3C;
+    --line:rgba(30,58,95,.12);
+    --muted:#8A8272;
+    --accent:#2B5B9E;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    height:100%; margin:0; padding:0; overflow:hidden; overscroll-behavior:none;
+    -webkit-text-size-adjust:100%;
+  }
+  body{
+    background:
+      radial-gradient(120% 80% at 50% -10%, #FFFDF8 0%, #FAF7F2 42%, #F1E9DB 100%);
+    color:var(--navy);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+                "Malgun Gothic", system-ui, sans-serif;
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-.01em;
+  }
+  /* 한지 결 느낌의 아주 옅은 그레인 */
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    opacity:.055; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:180px 180px;
+  }
+
+  .app{
+    position:fixed; inset:0; z-index:1;
+    display:grid;
+    grid-template-rows:auto auto minmax(0,1fr) auto auto;
+    gap:10px;
+    width:100%; max-width:1080px; margin:0 auto;
+    padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+            calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  }
+
+  /* ---------- 헤더 ---------- */
+  .top{display:flex; align-items:center; gap:10px; min-height:52px;}
+  .brand{
+    display:flex; align-items:center; gap:7px;
+    padding:7px 12px 7px 9px; border-radius:14px;
+    background:linear-gradient(180deg,#FFFDF8,#F7F1E6);
+    border:1px solid var(--line);
+    box-shadow:0 2px 6px rgba(30,58,95,.06), inset 0 1px 0 #fff;
+    color:var(--navy); flex:none;
+  }
+  .brand svg{width:22px; height:14px; display:block; color:var(--wood);}
+  .brand-txt{font-size:15.5px; font-weight:800; letter-spacing:-.02em; line-height:1;}
+  .brand-txt .zip{color:var(--gold); font-weight:900;}
+  .tabs{display:flex; gap:6px; margin-left:auto;}
+  .tab{
+    position:relative; width:50px; height:50px; padding:0;
+    border-radius:15px; border:1.5px solid var(--line);
+    background:linear-gradient(180deg,#FFFDF9,#F6F0E4);
+    color:var(--navy); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .16s cubic-bezier(.2,.9,.3,1), background .2s, box-shadow .2s, border-color .2s, color .2s;
+    touch-action:manipulation; -webkit-appearance:none; appearance:none;
+    box-shadow:0 1px 3px rgba(30,58,95,.06);
+  }
+  .tab .tj{font-size:23px; font-weight:800; line-height:1; transform:translateY(-1px);}
+  .tab .tick{
+    position:absolute; top:-5px; right:-5px; width:17px; height:17px; border-radius:50%;
+    background:linear-gradient(180deg,#E3C250,#C9A227); color:#fff;
+    font-size:10px; font-weight:900; line-height:17px; text-align:center;
+    display:none; box-shadow:0 1px 4px rgba(201,162,39,.5);
+  }
+  .tab.done .tick{display:block;}
+  .tab.on{
+    background:linear-gradient(180deg,#2E62A8,#1B3557);
+    border-color:transparent; color:#FFF6E2;
+    box-shadow:0 6px 16px -4px rgba(30,58,95,.5), inset 0 1px 0 rgba(255,255,255,.18);
+    transform:translateY(-1px);
+  }
+  .tab:active{transform:scale(.94);}
+  .snd{
+    width:42px; height:42px; flex:none; padding:0; border-radius:13px; cursor:pointer;
+    border:1.5px solid var(--line); background:rgba(255,255,255,.7);
+    color:var(--navy); display:flex; align-items:center; justify-content:center;
+    -webkit-appearance:none; appearance:none; touch-action:manipulation;
+  }
+  .snd svg{width:19px; height:19px;}
+  .snd .off{display:none;}
+  .snd.muted .on{display:none;}
+  .snd.muted .off{display:block;}
+  .snd.muted{color:#B9B2A2;}
+
+  /* ---------- 진행률 ---------- */
+  body.done .pfill{background:linear-gradient(90deg,#E8C558,#C9A227); box-shadow:0 0 14px rgba(201,162,39,.5);}
+
+  .pbar{
+    position:relative; height:9px; border-radius:9px;
+    background:rgba(30,58,95,.09);
+    box-shadow:inset 0 1px 2px rgba(30,58,95,.09);
+  }
+  .pfill{
+    position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:9px;
+    background:linear-gradient(90deg,#5C87C5,#2B5B9E);
+    transition:width .18s ease-out, background .3s;
+    box-shadow:0 0 10px rgba(43,91,158,.35);
+  }
+  body.ready .pfill{background:linear-gradient(90deg,#E8C558,#C9A227); box-shadow:0 0 14px rgba(201,162,39,.55);}
+  .pmark{
+    position:absolute; left:68%; top:-5px; bottom:-5px; width:2px; border-radius:2px;
+    background:rgba(30,58,95,.22);
+  }
+
+  /* ---------- 스테이지 ---------- */
+  .stagewrap{
+    position:relative; min-height:0; min-width:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .stage{
+    position:relative; overflow:hidden; touch-action:none;
+    border-radius:26px;
+    background:rgba(255,255,255,.62);
+    box-shadow:
+      0 22px 48px -24px rgba(30,58,95,.45),
+      0 2px 0 rgba(255,255,255,.9) inset;
+    will-change:transform;
+  }
+  .stage::after{
+    content:""; position:absolute; inset:0; border-radius:26px; pointer-events:none; z-index:4;
+    border:1.5px solid rgba(30,58,95,.10);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.75);
+  }
+  #guide,#ink{
+    position:absolute; inset:0; width:100%; height:100%; display:block;
+  }
+  #guide{z-index:1; transition:opacity .45s ease;}
+  #ink{
+    z-index:2; transform-origin:50% 50%;
+    transition:opacity .5s ease, transform .55s cubic-bezier(.2,.8,.2,1), filter .5s ease;
+  }
+  .stage.morph #guide{opacity:0;}
+  .stage.morph #ink{opacity:0; transform:scale(1.14) rotate(1.2deg); filter:blur(6px);}
+
+  /* ---------- 변신 그림 ---------- */
+  .art{
+    position:absolute; inset:0; z-index:3; opacity:0; pointer-events:none;
+    transition:opacity .3s ease;
+  }
+  .stage.morph .art{opacity:1;}
+  .scene{position:absolute; inset:0; opacity:0; transition:opacity .2s;}
+  .scene.on{opacity:1;}
+  .scene svg{width:100%; height:100%; display:block;}
+  .scene .l1,.scene .l2,.scene .l3{
+    opacity:0;
+    transform-box:fill-box; transform-origin:50% 55%;
+  }
+  .art.in .scene.on .l1{animation:popIn .72s cubic-bezier(.16,.84,.3,1) 0s both;}
+  .art.in .scene.on .l2{animation:popIn .72s cubic-bezier(.16,.84,.3,1) .13s both;}
+  .art.in .scene.on .l3{animation:popIn .78s cubic-bezier(.16,.84,.3,1) .26s both;}
+  @keyframes popIn{
+    0%{opacity:0; transform:translateY(9px) scale(.9);}
+    62%{opacity:1; transform:translateY(0) scale(1.035);}
+    100%{opacity:1; transform:translateY(0) scale(1);}
+  }
+
+  /* ---------- 반짝이 ---------- */
+  .burst{position:absolute; inset:0; z-index:6; pointer-events:none; display:grid; place-items:center;}
+  .burst i{
+    position:absolute; border-radius:2px; opacity:0;
+    animation:fly 1.25s cubic-bezier(.15,.7,.35,1) forwards;
+  }
+  @keyframes fly{
+    0%{opacity:0; transform:translate(0,0) rotate(0deg) scale(.3);}
+    14%{opacity:1;}
+    100%{opacity:0; transform:translate(var(--tx),var(--ty)) rotate(var(--r)) scale(1);}
+  }
+  .ripple{
+    position:absolute; left:50%; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px;
+    border-radius:50%; z-index:5; pointer-events:none; opacity:0;
+    background:radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,240,200,.6) 45%, rgba(255,240,200,0) 70%);
+  }
+  .ripple.go{animation:rip .9s ease-out forwards;}
+  @keyframes rip{
+    0%{opacity:.95; transform:scale(.4);}
+    100%{opacity:0; transform:scale(9);}
+  }
+
+  /* ---------- 하단 패널 ---------- */
+  .panel{position:relative; height:88px; min-height:88px;}
+  .hint-box,.res-box{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:6px; opacity:0; transform:translateY(8px);
+    transition:opacity .28s ease, transform .32s cubic-bezier(.2,.9,.3,1);
+    pointer-events:none;
+  }
+  .hint-box.show,.res-box.show{opacity:1; transform:none;}
+  .hb-top{display:flex; align-items:center; gap:9px;}
+  .hb-char{
+    display:grid; place-items:center; width:34px; height:34px; border-radius:11px;
+    background:linear-gradient(180deg,#2E62A8,#1B3557); color:#FFF6E2;
+    font-size:19px; font-weight:800; line-height:1;
+    box-shadow:0 4px 10px -3px rgba(30,58,95,.5);
+  }
+  .hb-txt{font-size:15.5px; font-weight:700; color:var(--navy);}
+  .hb-sub{font-size:12.5px; color:var(--muted); letter-spacing:0;}
+
+  .praise{
+    font-size:19.5px; font-weight:800; color:var(--navy); letter-spacing:-.02em;
+    text-align:center; line-height:1.25;
+  }
+  .praise b{color:var(--accent); font-weight:900;}
+  .tip{display:flex; align-items:center; gap:7px; max-width:100%;}
+  .pill{
+    flex:none; padding:4px 9px; border-radius:20px;
+    background:rgba(201,162,39,.16); color:#8A6B10;
+    font-size:11.5px; font-weight:800; letter-spacing:-.01em;
+  }
+  .q{
+    font-size:13.5px; color:#6E6759; font-weight:600; letter-spacing:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+
+  /* ---------- 버튼 ---------- */
+  .actions{display:flex; gap:11px;}
+  .btn{
+    height:58px; border-radius:19px; border:none; cursor:pointer;
+    font-family:inherit; font-size:18px; font-weight:800; letter-spacing:-.02em;
+    -webkit-appearance:none; appearance:none; touch-action:manipulation;
+    transition:transform .13s cubic-bezier(.2,.9,.3,1), box-shadow .13s, background .2s;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .btn:active{transform:translateY(2px) scale(.99);}
+  .btn-ghost{
+    flex:1; background:linear-gradient(180deg,#FFFFFF,#F7F1E6);
+    color:var(--navy); border:1.5px solid var(--line);
+    box-shadow:0 3px 0 rgba(30,58,95,.07);
+  }
+  .btn-main{
+    flex:1.55; color:#FFF8EA;
+    background:linear-gradient(180deg,#3168B0,#1E3A5F);
+    box-shadow:0 5px 0 #152B47, 0 12px 22px -10px rgba(30,58,95,.7);
+  }
+  .btn-main:active{box-shadow:0 2px 0 #152B47;}
+  body.ready .btn-main{
+    background:linear-gradient(180deg,#E3BC4C,#BE981F);
+    box-shadow:0 5px 0 #9A7A12, 0 12px 22px -10px rgba(201,162,39,.8);
+    color:#3A2C05;
+    animation:glow 1.6s ease-in-out infinite;
+  }
+  @keyframes glow{
+    0%,100%{filter:brightness(1);}
+    50%{filter:brightness(1.08);}
+  }
+  .btn-main.next{
+    background:linear-gradient(180deg,#3C7F68,#245B4B);
+    box-shadow:0 5px 0 #173E33, 0 12px 22px -10px rgba(36,91,75,.75);
+    color:#EFFBF4; animation:none;
+  }
+
+  @media (max-width:700px){
+    .brand-txt{display:none;}
+    .brand{padding:7px 9px;}
+    .tab{width:44px; height:44px; border-radius:13px;}
+    .tab .tj{font-size:20px;}
+    .panel{height:96px;}
+    .praise{font-size:17.5px;}
+    .q{font-size:12.5px; white-space:normal; text-align:left;}
+    .btn{height:54px; font-size:16.5px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .burst,.ripple{display:none;}
+    .art.in .scene.on .l1,.art.in .scene.on .l2,.art.in .scene.on .l3{animation-duration:.01s;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 22" aria-hidden="true">
+        <path d="M2 13 Q20 1.5 38 13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M5.5 13.4 h29" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M12 14.5 v6 M28 14.5 v6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-txt">서당<span class="zip">.zip</span></span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="글자 선택"></nav>
+    <button class="snd" id="snd" type="button" aria-label="소리 켜기 / 끄기">
+      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M16 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M18.6 6a8.2 8.2 0 0 1 0 12"/>
+      </svg>
+      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="pbar" aria-hidden="true">
+    <div class="pfill" id="pfill"></div>
+    <div class="pmark"></div>
+  </div>
+
+  <main class="stagewrap" id="stagewrap">
+    <div class="stage" id="stage">
+      <canvas id="guide"></canvas>
+      <canvas id="ink"></canvas>
+      <div class="art" id="art">
+
+        <!-- ㄱ : 기린 -->
+        <div class="scene" data-id="giyeok">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="giSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FEF9EC"/><stop offset="1" stop-color="#F7E8C9"/>
+              </linearGradient>
+              <linearGradient id="giNeck" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#EDBE78"/><stop offset="1" stop-color="#C98C3C"/>
+              </linearGradient>
+              <radialGradient id="giSunG" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#F6CD77" stop-opacity=".85"/>
+                <stop offset="1" stop-color="#F6CD77" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g class="l1">
+              <rect width="100" height="100" fill="url(#giSky)"/>
+              <circle cx="95" cy="8" r="18" fill="url(#giSunG)"/>
+              <circle cx="95" cy="8" r="8" fill="#F3C266" opacity=".75"/>
+              <path d="M0,86 Q20,76 42,84 T100,80 L100,100 L0,100 Z" fill="#DFE6C9"/>
+              <path d="M0,92 Q26,84 52,91 T100,88 L100,100 L0,100 Z" fill="#C9D6AA"/>
+              <g stroke="#8A5A24" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".5">
+                <path d="M12,15 q3,-3 6,0 q3,-3 6,0"/>
+                <path d="M9,34 q2.4,-2.5 4.8,0 q2.4,-2.5 4.8,0"/>
+              </g>
+            </g>
+            <g class="l2">
+              <path d="M68,100 L64,49 Q64,34 75,32 L85,31 Q91,31 92,42 L93,100 Z"
+                    fill="url(#giNeck)" stroke="#8A5A24" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M85.5,32.4 Q90.4,32 90.8,42 L91.6,100 L87.6,100 L86.7,42 Q86.4,34 84,34.2 Z"
+                    fill="#9A6230" opacity=".5"/>
+              <g stroke="#9A6230" stroke-width="1.5" stroke-linecap="round" opacity=".55">
+                <path d="M84,44 l2.4,-2.6"/><path d="M84.5,56 l2.6,-2.8"/>
+                <path d="M85,68 l2.6,-2.8"/><path d="M85.5,80 l2.6,-2.8"/><path d="M86,92 l2.6,-2.8"/>
+              </g>
+              <g fill="#AD6E2A" opacity=".38">
+                <ellipse cx="73" cy="56" rx="4.6" ry="3.8"/>
+                <ellipse cx="83" cy="66" rx="4.2" ry="3.3"/>
+                <ellipse cx="71.5" cy="76" rx="3.8" ry="3.1"/>
+                <ellipse cx="84" cy="87" rx="4.2" ry="3.4"/>
+                <ellipse cx="74" cy="96" rx="3.2" ry="2.7"/>
+              </g>
+              <ellipse cx="52" cy="24" rx="21" ry="11.5" fill="#EDBE78" stroke="#8A5A24" stroke-width="1.8"/>
+              <path d="M66,16 Q72,8 80,10.5 Q73,18 66,16 Z" fill="#EDBE78" stroke="#8A5A24" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M64.5,14 L63.5,8.4 M72.5,13 L73.5,7.4" stroke="#8A5A24" stroke-width="1.9" stroke-linecap="round"/>
+              <circle cx="63.2" cy="7.4" r="2.3" fill="#B57B33" stroke="#8A5A24" stroke-width="1.2"/>
+              <circle cx="73.6" cy="6.4" r="2.3" fill="#B57B33" stroke="#8A5A24" stroke-width="1.2"/>
+              <ellipse cx="35" cy="27.5" rx="9.5" ry="8" fill="#F8E0B5" stroke="#8A5A24" stroke-width="1.5"/>
+              <circle cx="29.5" cy="25.5" r="1.25" fill="#8A5A24"/>
+              <circle cx="29.5" cy="29.5" r="1.25" fill="#8A5A24"/>
+              <path d="M29.5,32 Q34,34 38.5,32.2" stroke="#8A5A24" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+              <circle cx="59" cy="20.5" r="2.7" fill="#2A2118"/>
+              <circle cx="60" cy="19.5" r=".95" fill="#fff"/>
+            </g>
+            <g class="l3">
+              <path d="M18,88 q2,-9 1,-13" stroke="#7E9A6B" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+              <path d="M19,80 q-5,-2 -6,-6 q6,.4 6,6z" fill="#8FAA78"/>
+              <path d="M19,84 q5,-2 6,-6 q-6,.4 -6,6z" fill="#8FAA78"/>
+              <path d="M28,92 q2,-7 1,-10" stroke="#7E9A6B" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M29,86 q-4,-2 -4.6,-5 q5,.4 4.6,5z" fill="#8FAA78"/>
+              <g opacity=".9">
+                <circle cx="24" cy="18" r="1.6" fill="#F0C868"/>
+                <circle cx="38" cy="12" r="1.2" fill="#F0C868"/>
+                <circle cx="8" cy="34" r="1.3" fill="#F0C868"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- ㄴ : 나비 -->
+        <div class="scene" data-id="nieun">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="nbBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FEF8F2"/><stop offset="1" stop-color="#F9E7DE"/>
+              </linearGradient>
+              <linearGradient id="nbW" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FAB3C4"/><stop offset="1" stop-color="#DE5E83"/>
+              </linearGradient>
+              <linearGradient id="nbW2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FCD6DE"/><stop offset="1" stop-color="#F2A2B8"/>
+              </linearGradient>
+            </defs>
+            <g class="l1">
+              <rect width="100" height="100" fill="url(#nbBg)"/>
+              <circle cx="19" cy="21" r="17" fill="#FCE7DC" opacity=".9"/>
+              <circle cx="85" cy="73" r="19" fill="#E9F0F7" opacity=".75"/>
+              <circle cx="79" cy="18" r="9" fill="#FDF2E5" opacity=".95"/>
+            </g>
+            <g class="l2">
+              <path d="M50,44 C36,20 12,14 9,30 C6,46 26,53 48,55 Z"
+                    fill="url(#nbW)" stroke="#A8425C" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M48,57 C30,58 17,67 20,79 C23,90 41,85 50,70 Z"
+                    fill="url(#nbW2)" stroke="#A8425C" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M50,44 C64,20 88,14 91,30 C94,46 74,53 52,55 Z"
+                    fill="url(#nbW)" stroke="#A8425C" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M52,57 C70,58 83,67 80,79 C77,90 59,85 50,70 Z"
+                    fill="url(#nbW2)" stroke="#A8425C" stroke-width="1.6" stroke-linejoin="round"/>
+            </g>
+            <g class="l3">
+              <circle cx="27" cy="33" r="5.4" fill="#FFF6E8" opacity=".85"/>
+              <circle cx="27" cy="33" r="2.1" fill="#A8425C" opacity=".5"/>
+              <circle cx="73" cy="33" r="5.4" fill="#FFF6E8" opacity=".85"/>
+              <circle cx="73" cy="33" r="2.1" fill="#A8425C" opacity=".5"/>
+              <circle cx="28" cy="70" r="3" fill="#FFF6E8" opacity=".8"/>
+              <circle cx="72" cy="70" r="3" fill="#FFF6E8" opacity=".8"/>
+              <ellipse cx="50" cy="58" rx="3.7" ry="14" fill="#3B2B31"/>
+              <circle cx="50" cy="43" r="4.1" fill="#3B2B31"/>
+              <path d="M48.4,39.6 C44.5,34 40.5,30.4 36.4,28.6" stroke="#3B2B31" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+              <path d="M51.6,39.6 C55.5,34 59.5,30.4 63.6,28.6" stroke="#3B2B31" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+              <circle cx="36.4" cy="28.6" r="1.9" fill="#DE5E83"/>
+              <circle cx="63.6" cy="28.6" r="1.9" fill="#DE5E83"/>
+              <g>
+                <path d="M13,100 L13.4,89" stroke="#7E9A6B" stroke-width="1.7" stroke-linecap="round"/>
+                <circle cx="13.4" cy="86.6" r="2.6" fill="#F3C96B"/>
+                <circle cx="13.4" cy="86.6" r="1" fill="#C9A227"/>
+                <circle cx="13.4" cy="82.6" r="2.1" fill="#F7DE9A"/>
+                <circle cx="9.9" cy="85.2" r="2.1" fill="#F7DE9A"/>
+                <circle cx="16.9" cy="85.2" r="2.1" fill="#F7DE9A"/>
+              </g>
+              <g>
+                <path d="M88,100 L88,91" stroke="#7E9A6B" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="88" cy="89" r="2.3" fill="#F3C96B"/>
+                <circle cx="88" cy="85.8" r="1.9" fill="#F7DE9A"/>
+                <circle cx="91" cy="88.4" r="1.9" fill="#F7DE9A"/>
+                <circle cx="85" cy="88.4" r="1.9" fill="#F7DE9A"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- ㅁ : 서당 창문 -->
+        <div class="scene" data-id="mieum">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="cmWall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FCF5E6"/><stop offset="1" stop-color="#EFE1C8"/>
+              </linearGradient>
+              <linearGradient id="cmRoof" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#52657A"/><stop offset="1" stop-color="#2F3B49"/>
+              </linearGradient>
+              <radialGradient id="cmGlow" cx=".5" cy=".42" r=".62">
+                <stop offset="0" stop-color="#FFF6D8"/><stop offset="1" stop-color="#F5D79C"/>
+              </radialGradient>
+            </defs>
+            <g class="l1">
+              <rect width="100" height="100" fill="url(#cmWall)"/>
+              <path d="M-4,0 H104 V9 Q50,15 -4,9 Z" fill="#E6EAD9"/>
+              <g fill="#D6DFC4" opacity=".9">
+                <circle cx="9" cy="4" r="6"/><circle cx="23" cy="1" r="5"/>
+                <circle cx="65" cy="2" r="6.5"/><circle cx="82" cy="5" r="5"/><circle cx="95" cy="1" r="5.5"/>
+              </g>
+              <g stroke="#CBB18A" stroke-width=".8" opacity=".3">
+                <path d="M0,48 h100"/><path d="M0,67 h100"/><path d="M0,86 h100"/>
+              </g>
+              <rect x="6" y="20" width="8" height="80" fill="#8E5E3C"/>
+              <rect x="86" y="20" width="8" height="80" fill="#8E5E3C"/>
+              <g fill="#6E452B" opacity=".3">
+                <rect x="6" y="20" width="2.2" height="80"/><rect x="86" y="20" width="2.2" height="80"/>
+              </g>
+              <rect x="0" y="19" width="100" height="4.4" fill="#7A4E31"/>
+              <rect x="0" y="23.4" width="100" height="1.2" fill="#5E3A22" opacity=".45"/>
+            </g>
+            <g class="l2">
+              <rect x="18.5" y="16.5" width="67" height="67" rx="2.4" fill="#8E5E3C"/>
+              <rect x="21.5" y="19.5" width="61" height="61" rx="1.6" fill="#5E3A22"/>
+              <rect x="24" y="22" width="56" height="58" fill="url(#cmGlow)"/>
+              <g fill="#8E5E3C">
+                <rect x="40" y="22" width="3.2" height="58"/>
+                <rect x="58.8" y="22" width="3.2" height="58"/>
+                <rect x="24" y="40.4" width="56" height="3.2"/>
+                <rect x="24" y="59.6" width="56" height="3.2"/>
+              </g>
+              <g fill="#D09C68" opacity=".45">
+                <rect x="40" y="22" width="1" height="58"/><rect x="24" y="40.4" width="56" height="1"/>
+              </g>
+              <rect x="18.5" y="16.5" width="67" height="67" rx="2.4" fill="none" stroke="#5E3A22" stroke-width="1.5"/>
+              <rect x="21.5" y="19.5" width="61" height="61" fill="none" stroke="#C79A6C" stroke-width="1" opacity=".85"/>
+            </g>
+            <g class="l3">
+              <path d="M-8,21.5 Q50,26 108,21.5 L108,12 Q50,16.5 -8,12 Z" fill="url(#cmRoof)"/>
+              <path d="M-8,21.5 Q50,26 108,21.5" stroke="#232C36" stroke-width="1.7" fill="none"/>
+              <path d="M-8,12 Q50,16.5 108,12" stroke="#232C36" stroke-width="1.1" fill="none" opacity=".8"/>
+              <g stroke="#232C36" stroke-width=".8" opacity=".32">
+                <path d="M8,13.3 V22.3"/><path d="M20,13.9 V22.9"/><path d="M32,14.3 V23.3"/>
+                <path d="M44,14.5 V23.5"/><path d="M56,14.5 V23.5"/><path d="M68,14.3 V23.3"/>
+                <path d="M80,13.9 V22.9"/><path d="M92,13.3 V22.3"/>
+              </g>
+              <g stroke="#202932" stroke-width="1" fill="none" opacity=".38">
+                <path d="M-6,15.2 Q50,19.6 106,15.2"/>
+                <path d="M-6,18.4 Q50,22.8 106,18.4"/>
+              </g>
+              <path d="M-8,23.4 Q50,27.9 108,23.4" stroke="#2C2118" stroke-width="2.4"
+                    fill="none" opacity=".14"/>
+              <rect x="30" y="88" width="46" height="7" rx="3.2" fill="#DACDB6"/>
+              <rect x="30" y="94" width="46" height="3" rx="1.5" fill="#BCAE95" opacity=".8"/>
+              <g>
+                <path d="M10,98 L10.5,90 L20.5,90 L21,98 Z" fill="#B4714A"/>
+                <rect x="9.5" y="88.4" width="12" height="3" rx="1.4" fill="#96573A"/>
+                <path d="M15.6,88.8 q-1,-6 -4.6,-8" stroke="#5E7C4F" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                <path d="M15.6,88.8 q1.4,-6 5,-7.6" stroke="#5E7C4F" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                <circle cx="10.6" cy="80.2" r="2.2" fill="#E88BA0"/>
+                <circle cx="20.8" cy="80.6" r="2" fill="#E88BA0"/>
+                <circle cx="15.6" cy="77.8" r="1.8" fill="#F0B1BF"/>
+              </g>
+              <g opacity=".45">
+                <circle cx="76" cy="8" r=".9" fill="#F6D79F"/><circle cx="87" cy="6" r=".7" fill="#F6D79F"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- ㅅ : 산과 해 -->
+        <div class="scene" data-id="siot">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="snSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FDF5DE"/><stop offset=".5" stop-color="#F8EDD6"/>
+                <stop offset="1" stop-color="#DDEAEA"/>
+              </linearGradient>
+              <linearGradient id="snL" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#3D8069"/><stop offset="1" stop-color="#235B4B"/>
+              </linearGradient>
+              <linearGradient id="snR" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5F9F81"/><stop offset="1" stop-color="#357059"/>
+              </linearGradient>
+              <radialGradient id="snSunG" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#F8D07A" stop-opacity=".95"/>
+                <stop offset=".55" stop-color="#F8D07A" stop-opacity=".45"/>
+                <stop offset="1" stop-color="#F8D07A" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g class="l1">
+              <rect width="100" height="100" fill="url(#snSky)"/>
+              <circle cx="58" cy="32" r="27" fill="url(#snSunG)"/>
+              <circle cx="58" cy="32" r="12.5" fill="#F5C666"/>
+              <path d="M-2,87 L18,56 L34,73 L52,45 L70,71 L86,55 L102,87 Z" fill="#C3D6D1" opacity=".8"/>
+              <g stroke="#8FA9A6" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".55">
+                <path d="M62,18 q3,-3 6,0 q3,-3 6,0"/>
+                <path d="M50,12 q2.4,-2.4 4.8,0 q2.4,-2.4 4.8,0"/>
+              </g>
+              <g fill="#FFFFFF" opacity=".85">
+                <path d="M13,25 q3,-5 8,-3 q2,-4 6.5,-1.5 q5,-1 5.5,4 q0,3.6 -5,3.6 l-10,0 q-5.4,-.6 -5,-3.1z"/>
+                <path d="M27,35 q2.4,-4 6.4,-2.4 q1.6,-3.2 5.2,-1.2 q4,-.8 4.4,3.2 q0,2.9 -4,2.9 l-8,0 q-4.4,-.5 -4,-2.5z" opacity=".7"/>
+              </g>
+            </g>
+            <g class="l2">
+              <path d="M50,17 L20,86 L50,86 Z" fill="url(#snL)"/>
+              <path d="M50,17 L80,86 L50,86 Z" fill="url(#snR)"/>
+              <path d="M50,17 L20,86 L50,86 L80,86 Z" fill="none" stroke="#1B4A3D"
+                    stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="M50,17.6 L44.6,28.4 L47.6,27 L50,30.2 L52.4,27 L55.6,28.4 Z" fill="#FCFCF3"/>
+            </g>
+            <g class="l3">
+              <rect x="0" y="86" width="100" height="14" fill="#D6E5E0"/>
+              <g stroke="#A9C6C0" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8">
+                <path d="M8,92 q4,-2.4 8,0 q4,2.4 8,0"/>
+                <path d="M42,96 q4,-2.2 8,0 q4,2.2 8,0"/>
+                <path d="M70,91 q4,-2.2 8,0 q4,2.2 8,0"/>
+              </g>
+              <g>
+                <path d="M30,86 L34.5,74 L39,86 Z" fill="#2B6352"/>
+                <path d="M30.4,79.4 L34.5,70 L38.6,79.4 Z" fill="#357A63"/>
+                <rect x="33.9" y="86" width="1.4" height="3" fill="#5E3A22"/>
+              </g>
+              <g opacity=".9">
+                <path d="M86,90 L90,81 L94,90 Z" fill="#356F5B"/>
+                <rect x="89.2" y="90" width="1.3" height="3" fill="#5E3A22"/>
+              </g>
+              <circle cx="22" cy="94" r="1.4" fill="#C9A227" opacity=".7"/>
+              <circle cx="58" cy="92" r="1.2" fill="#C9A227" opacity=".6"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- ㅇ : 보름달과 별 -->
+        <div class="scene" data-id="ieung">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="dlSky" cx=".5" cy=".4" r=".78">
+                <stop offset="0" stop-color="#31407E"/><stop offset=".58" stop-color="#222E62"/>
+                <stop offset="1" stop-color="#151C42"/>
+              </radialGradient>
+              <radialGradient id="dlMoon" cx=".4" cy=".34" r=".72">
+                <stop offset="0" stop-color="#FFFAE6"/><stop offset="1" stop-color="#F1DAA0"/>
+              </radialGradient>
+              <radialGradient id="dlGlow" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#FFEFC0" stop-opacity=".45"/>
+                <stop offset="1" stop-color="#FFEFC0" stop-opacity="0"/>
+              </radialGradient>
+              <g id="dlStar">
+                <path d="M0,-4 L1.05,-1.05 L4,0 L1.05,1.05 L0,4 L-1.05,1.05 L-4,0 L-1.05,-1.05 Z"/>
+              </g>
+            </defs>
+            <g class="l1">
+              <rect width="100" height="100" fill="url(#dlSky)"/>
+              <circle cx="50" cy="50" r="47" fill="url(#dlGlow)"/>
+            </g>
+            <g class="l2">
+              <circle cx="50" cy="50" r="28" fill="url(#dlMoon)"/>
+              <g fill="#E7D19C" opacity=".5">
+                <circle cx="39" cy="38" r="4.6"/><circle cx="62" cy="33" r="3.1"/>
+                <circle cx="64" cy="59" r="5"/><circle cx="35" cy="61" r="2.6"/>
+                <circle cx="52" cy="29" r="2"/>
+              </g>
+              <g fill="#C08A3E" opacity=".72">
+                <ellipse cx="47" cy="63" rx="7.2" ry="9"/>
+                <circle cx="43.6" cy="52.4" r="5.2"/>
+                <path d="M40.4,49 q-2.4,-9.6 .6,-10.6 q3.2,1 2.4,10.6 z"/>
+                <path d="M46,48.6 q1.2,-9.4 4.4,-9.2 q2.2,2.4 -1,10.2 z"/>
+                <ellipse cx="38" cy="66" rx="2.2" ry="1.4"/>
+              </g>
+              <g fill="#8F6A2E" opacity=".55">
+                <circle cx="42.6" cy="52" r=".9"/>
+                <ellipse cx="44.2" cy="70" rx="3.4" ry="1.8"/>
+              </g>
+            </g>
+            <g class="l3">
+              <g fill="#FFF3CE">
+                <use href="#dlStar" transform="translate(19,25) scale(.9)"/>
+                <use href="#dlStar" transform="translate(83,29) scale(.7)"/>
+                <use href="#dlStar" transform="translate(74,14) scale(.55)"/>
+                <use href="#dlStar" transform="translate(13,52) scale(.5)"/>
+                <use href="#dlStar" transform="translate(89,53) scale(.62)"/>
+                <use href="#dlStar" transform="translate(30,74) scale(.45)"/>
+              </g>
+              <g fill="#FFF6DC" opacity=".8">
+                <circle cx="26" cy="16" r="1"/><circle cx="42" cy="11" r=".8"/>
+                <circle cx="66" cy="22" r="1"/><circle cx="92" cy="42" r=".9"/>
+                <circle cx="9" cy="37" r=".8"/><circle cx="79" cy="70" r=".9"/>
+                <circle cx="20" cy="66" r=".7"/>
+              </g>
+              <path d="M6,80 q6,-8.5 14,-4.5 q4,-6 11,-2.4 q8.4,-1 9.4,6.2 q-2,7 -12,6.1 l-18.4,0 q-6.2,-2 -4,-5.4z"
+                    fill="#F5EAD0" opacity=".94"/>
+              <path d="M0,89 Q18,81 34,88 T68,87 Q84,83 100,89 L100,100 L0,100 Z" fill="#0F1533"/>
+              <g stroke="#F5EAD0" stroke-width="1" fill="none" opacity=".35" stroke-linecap="round">
+                <path d="M14,94 q3,-2 6,0"/><path d="M40,96 q3,-2 6,0"/><path d="M70,94 q3,-2 6,0"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+      </div>
+      <div class="ripple" id="ripple"></div>
+    </div>
+  </main>
+
+  <section class="panel">
+    <div class="hint-box show" id="hintBox">
+      <div class="hb-top">
+        <span class="hb-char" id="hintChar">ㄱ</span>
+        <span class="hb-txt" id="hintTxt">점선을 따라 써 보세요</span>
+      </div>
+      <div class="hb-sub" id="hintSub">①② 순서대로, 손가락이나 애플펜슬로 쓱싹!</div>
+    </div>
+    <div class="res-box" id="resBox">
+      <div class="praise" id="praise"></div>
+      <div class="tip"><span class="pill">질문 팁</span><span class="q" id="q"></span></div>
+    </div>
+  </section>
+
+  <footer class="actions">
+    <button class="btn btn-ghost" id="againBtn" type="button">↺ 다시 쓰기</button>
+    <button class="btn btn-main" id="mainBtn" type="button">다 썼어요!</button>
+  </footer>
+</div>
+
+<noscript>
+  <p style="padding:24px;font-size:16px">이 놀이는 자바스크립트가 필요해요. 사파리에서 다시 열어 주세요.</p>
+</noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     데이터 : 글자 5종
+     좌표계는 0~100 (글자 상자). strokes[].pts 는 폴리라인,
+     strokes[].arc 는 [cx, cy, r] 원.
+     ========================================================= */
+  var THRESHOLD = 0.68;   // 변신 커버리지 기준
+  var BRUSH_W   = 9.5;    // 아이가 긋는 선 굵기 (단위)
+  var GUIDE_W   = 10.5;   // 가이드 히트 영역 굵기 (단위)
+  var CW        = 200;    // 커버리지 판정 해상도
+
+  var LETTERS = [
+    {
+      id: 'giyeok', ch: 'ㄱ', result: '기린', ink: '#B4701F', accent: '#B4701F',
+      praise: '우와! <b>ㄱ</b>이 기다란 목의 <b>기린</b>이 됐어!',
+      tip: 'ㄱ이 기린 목이랑 어디가 닮았을까?',
+      hint: '왼쪽에서 오른쪽으로! 그다음 아래로 쭉',
+      sub: '①번 화살표에서 시작해서 획순대로 쓱싹!',
+      strokes: [
+        { pts: [[17,23],[83,23],[83,80]], badge: [13,11] }
+      ]
+    },
+    {
+      id: 'nieun', ch: 'ㄴ', result: '나비', ink: '#C44E70', accent: '#C44E70',
+      praise: '우와! <b>ㄴ</b>이 알록달록 <b>나비</b>가 됐어!',
+      tip: '나비 날개는 왜 반으로 접혀서 쉴까?',
+      hint: '위에서 아래로! 그다음 오른쪽으로 쭉',
+      sub: '①번 화살표에서 시작해서 획순대로 쓱싹!',
+      strokes: [
+        { pts: [[24,17],[24,80],[83,80]], badge: [10,16] }
+      ]
+    },
+    {
+      id: 'mieum', ch: 'ㅁ', result: '서당 창문', ink: '#2B5B9E', accent: '#2B5B9E',
+      praise: '우와! <b>ㅁ</b>이 서당의 <b>격자 창문</b>이 됐어!',
+      tip: '우리 집 창문은 왜 네모일까?',
+      hint: '세로 → 가로·세로 → 아래 가로, 세 번에 걸쳐',
+      sub: '① → ② → ③ 순서대로 차근차근!',
+      strokes: [
+        { pts: [[24,22],[24,80]], badge: [10,27] },
+        { pts: [[24,22],[80,22],[80,80]], badge: [25,9] },
+        { pts: [[24,80],[80,80]], badge: [24,92] }
+      ]
+    },
+    {
+      id: 'siot', ch: 'ㅅ', result: '산과 해', ink: '#2E6B58', accent: '#2E6B58',
+      praise: '우와! <b>ㅅ</b>이 우뚝 솟은 <b>산과 해</b>가 됐어!',
+      tip: 'ㅅ이 산봉우리랑 똑 닮은 곳은 어디일까?',
+      hint: '왼쪽 빗금, 그다음 오른쪽 빗금!',
+      sub: '①② 두 번만 그으면 끝!',
+      strokes: [
+        { pts: [[50,16],[24,84]], badge: [34,9] },
+        { pts: [[50,16],[76,84]], badge: [66,9] }
+      ]
+    },
+    {
+      id: 'ieung', ch: 'ㅇ', result: '보름달', ink: '#3A3E8C', accent: '#3A3E8C',
+      praise: '우와! <b>ㅇ</b>이 은빛 <b>보름달</b>이 됐어!',
+      tip: '동그란 달은 왜 매일 모양이 달라질까?',
+      hint: '12시에서 시작해 시계 방향으로 빙글',
+      sub: '동그랗게 한 바퀴!',
+      strokes: [
+        { arc: [50, 50, 27.5], badge: [50, 11] }
+      ]
+    }
+  ];
+
+  /* =========================================================
+     DOM
+     ========================================================= */
+  var $ = function (sel) { return document.querySelector(sel); };
+
+  var stage    = $('#stage');
+  var wrap     = $('#stagewrap');
+  var guideCv  = $('#guide');
+  var inkCv    = $('#ink');
+  var gctx     = guideCv.getContext('2d');
+  var ictx     = inkCv.getContext('2d');
+  var pfill    = $('#pfill');
+  var mainBtn  = $('#mainBtn');
+  var againBtn = $('#againBtn');
+  var artEl    = $('#art');
+  var tabsEl   = $('#tabs');
+  var hintBox  = $('#hintBox');
+  var resBox   = $('#resBox');
+  var hintChar = $('#hintChar');
+  var hintTxt  = $('#hintTxt');
+  var hintSub  = $('#hintSub');
+  var praiseEl = $('#praise');
+  var qEl      = $('#q');
+  var sndBtn   = $('#snd');
+  var rippleEl = $('#ripple');
+  var scenes   = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+
+  /* =========================================================
+     상태
+     ========================================================= */
+  var state = {
+    idx: 0,
+    strokes: [],
+    cov: 0,
+    transformed: false,
+    sound: true,
+    timer: null,
+    px: 0
+  };
+
+  function cur() { return LETTERS[state.idx]; }
+
+  /* =========================================================
+     오디오 (Web Audio API)
+     ========================================================= */
+  var ac = null, master = null, noiseBuf = null;
+
+  function unlockAudio() {
+    if (!state.sound) { return; }
+    if (!ac) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { return; }
+      try {
+        ac = new AC();
+        master = ac.createGain();
+        master.gain.value = 0.5;
+        master.connect(ac.destination);
+      } catch (err) {
+        ac = null;
+        return;
+      }
+    }
+    if (ac.state === 'suspended' && ac.resume) { ac.resume(); }
+  }
+
+  function bell(freq, t, dur, gain, type) {
+    if (!ac) { return; }
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.06);
+
+    var o2 = ac.createOscillator();
+    var g2 = ac.createGain();
+    o2.type = 'sine';
+    o2.frequency.setValueAtTime(freq * 2.76, t);
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * 0.22), t + 0.012);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.55);
+    o2.connect(g2);
+    g2.connect(master);
+    o2.start(t);
+    o2.stop(t + dur);
+  }
+
+  function chime() {
+    if (!state.sound) { return; }
+    unlockAudio();
+    if (!ac) { return; }
+    var t0 = ac.currentTime + 0.02;
+    var notes = [
+      [587.33, 0.00, 0.95, 0.15],
+      [880.00, 0.085, 1.00, 0.13],
+      [1174.66, 0.175, 1.15, 0.11],
+      [1567.98, 0.275, 1.30, 0.075]
+    ];
+    for (var i = 0; i < notes.length; i++) {
+      bell(notes[i][0], t0 + notes[i][1], notes[i][2], notes[i][3], 'sine');
+    }
+    bell(293.66, t0, 1.45, 0.10, 'triangle');
+    bell(146.83, t0, 1.6, 0.065, 'sine');
+  }
+
+  function getNoise() {
+    if (noiseBuf) { return noiseBuf; }
+    var len = Math.floor(ac.sampleRate * 0.14);
+    noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+    var d = noiseBuf.getChannelData(0);
+    for (var i = 0; i < len; i++) { d[i] = Math.random() * 2 - 1; }
+    return noiseBuf;
+  }
+
+  function brushTick() {
+    if (!state.sound || !ac) { return; }
+    if (ac.state !== 'running') { return; }
+    var t = ac.currentTime;
+    var src = ac.createBufferSource();
+    var f = ac.createBiquadFilter();
+    var g = ac.createGain();
+    src.buffer = getNoise();
+    f.type = 'bandpass';
+    f.frequency.value = 2100;
+    f.Q.value = 1.1;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.045, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    src.connect(f);
+    f.connect(g);
+    g.connect(master);
+    src.start(t);
+    src.stop(t + 0.12);
+  }
+
+  /* =========================================================
+     캔버스 준비
+     ========================================================= */
+  var maskCv  = document.createElement('canvas');
+  var covCv   = document.createElement('canvas');
+  maskCv.width = maskCv.height = CW;
+  covCv.width  = covCv.height  = CW;
+  var mctx = maskCv.getContext('2d', { willReadFrequently: true });
+  var cctx = covCv.getContext('2d', { willReadFrequently: true });
+  var samples = new Int32Array(0);
+
+  function tracePath(ctx, st) {
+    if (st.arc) {
+      ctx.beginPath();
+      ctx.arc(st.arc[0], st.arc[1], st.arc[2], -Math.PI / 2, Math.PI * 1.5, false);
+      return;
+    }
+    var p = st.pts;
+    ctx.beginPath();
+    ctx.moveTo(p[0][0], p[0][1]);
+    for (var i = 1; i < p.length; i++) { ctx.lineTo(p[i][0], p[i][1]); }
+  }
+
+  function startPoint(st) {
+    if (st.arc) { return [st.arc[0], st.arc[1] - st.arc[2]]; }
+    return st.pts[0];
+  }
+
+  function startDir(st) {
+    if (st.arc) { return [1, 0]; }
+    var p = st.pts;
+    var dx = p[1][0] - p[0][0];
+    var dy = p[1][1] - p[0][1];
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    return [dx / len, dy / len];
+  }
+
+  /* ---------- 가이드 그리기 ---------- */
+  function drawGuide() {
+    var L = cur();
+    var k = guideCv.width / 100;
+    gctx.setTransform(k, 0, 0, k, 0, 0);
+    gctx.clearRect(-20, -20, 140, 140);
+    gctx.lineCap = 'round';
+    gctx.lineJoin = 'round';
+
+    // 1) 옅은 바탕 띠
+    gctx.strokeStyle = 'rgba(30,58,95,0.055)';
+    gctx.lineWidth = GUIDE_W + 1.4;
+    gctx.setLineDash([]);
+    for (var i = 0; i < L.strokes.length; i++) {
+      tracePath(gctx, L.strokes[i]);
+      gctx.stroke();
+    }
+
+    // 2) 굵은 점선
+    gctx.strokeStyle = '#D5C9B4';
+    gctx.lineWidth = 7;
+    gctx.setLineDash([0.1, 5.6]);
+    for (var j = 0; j < L.strokes.length; j++) {
+      tracePath(gctx, L.strokes[j]);
+      gctx.stroke();
+    }
+    gctx.setLineDash([]);
+
+    // 3) 시작 화살표
+    for (var m = 0; m < L.strokes.length; m++) {
+      drawArrow(gctx, L.strokes[m], L.accent);
+    }
+
+    // 4) 획순 번호
+    for (var n = 0; n < L.strokes.length; n++) {
+      drawBadge(gctx, L.strokes[n].badge, n + 1, L.accent);
+    }
+  }
+
+  function drawArrow(ctx, st, color) {
+    var s = startPoint(st);
+    var d = startDir(st);
+    var a = Math.atan2(d[1], d[0]);
+    var tipX = s[0] + d[0] * 8.2;
+    var tipY = s[1] + d[1] * 8.2;
+    ctx.save();
+    ctx.translate(tipX, tipY);
+    ctx.rotate(a);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-5.6, -3.1);
+    ctx.lineTo(-3.6, 0);
+    ctx.lineTo(-5.6, 3.1);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = '#FAF7F2';
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBadge(ctx, pos, num, color) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pos[0], pos[1], 7, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#FAF7F2';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#FFF9EC';
+    ctx.font = '800 9px -apple-system, "Apple SD Gothic Neo", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(num), pos[0], pos[1] + 0.4);
+    ctx.restore();
+  }
+
+  /* ---------- 히트 영역 (커버리지 기준 픽셀) ---------- */
+  function buildMask() {
+    var L = cur();
+    var k = CW / 100;
+    mctx.setTransform(1, 0, 0, 1, 0, 0);
+    mctx.clearRect(0, 0, CW, CW);
+    mctx.setTransform(k, 0, 0, k, 0, 0);
+    mctx.lineCap = 'round';
+    mctx.lineJoin = 'round';
+    mctx.strokeStyle = '#ffffff';
+    mctx.lineWidth = GUIDE_W;
+    for (var i = 0; i < L.strokes.length; i++) {
+      tracePath(mctx, L.strokes[i]);
+      mctx.stroke();
+    }
+    var d = mctx.getImageData(0, 0, CW, CW).data;
+    var n = 0, p;
+    for (p = 3; p < d.length; p += 4) { if (d[p] > 60) { n++; } }
+    if (n === 0) { samples = new Int32Array(0); return; }
+    var stride = Math.max(1, Math.ceil(n / 2400));
+    var arr = [];
+    var c = 0;
+    for (p = 3; p < d.length; p += 4) {
+      if (d[p] > 60) {
+        if (c % stride === 0) { arr.push((p - 3) / 4); }
+        c++;
+      }
+    }
+    samples = new Int32Array(arr);
+  }
+
+  /* ---------- 커버리지 계산 ---------- */
+  function checkCoverage() {
+    if (samples.length === 0) { return 0; }
+    var d = cctx.getImageData(0, 0, CW, CW).data;
+    var hit = 0;
+    for (var i = 0; i < samples.length; i++) {
+      if (d[samples[i] * 4 + 3] > 40) { hit++; }
+    }
+    return hit / samples.length;
+  }
+
+  /* =========================================================
+     그리기
+     ========================================================= */
+  var down = false;
+  var lastPt = null;
+  var prevMid = null;
+  var strokeW = BRUSH_W;
+  var lastCovAt = 0;
+
+  function toUnits(e) {
+    var r = inkCv.getBoundingClientRect();
+    var w = r.width || 1;
+    var h = r.height || 1;
+    return [((e.clientX - r.left) / w) * 100, ((e.clientY - r.top) / h) * 100];
+  }
+
+  function seg(ctx, a, ctrl, b, w) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = 1;
+    if (ctx !== cctx) {
+      // 붓 번짐 느낌의 옅은 테두리 (히트 판정에는 넣지 않음)
+      ctx.globalAlpha = 0.12;
+      ctx.lineWidth = w * 1.6;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.quadraticCurveTo(ctrl[0], ctrl[1], b[0], b[1]);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.quadraticCurveTo(ctrl[0], ctrl[1], b[0], b[1]);
+    ctx.stroke();
+  }
+
+  function dot(ctx, p, w) {
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], w / 2, 0, Math.PI * 2);
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fill();
+  }
+
+  function onDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) { return; }
+    if (state.transformed) { return; }
+    e.preventDefault();
+    unlockAudio();
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+
+    var p = toUnits(e);
+    var pr = (e.pressure && e.pressure > 0) ? e.pressure : 0.5;
+    if (pr > 1) { pr = 1; }
+    strokeW = BRUSH_W * (0.78 + 0.44 * pr);
+    var color = cur().ink;
+
+    state.strokes.push({ pts: [p], w: strokeW, color: color });
+    ictx.strokeStyle = color;
+    cctx.strokeStyle = color;
+    ictx.globalAlpha = 1;
+    cctx.globalAlpha = 1;
+    dot(ictx, p, strokeW);
+    dot(cctx, p, strokeW);
+
+    down = true;
+    lastPt = p;
+    prevMid = p;
+    brushTick();
+  }
+
+  function addPoint(p) {
+    var dx = p[0] - lastPt[0];
+    var dy = p[1] - lastPt[1];
+    if (dx * dx + dy * dy < 0.22) { return; }
+    var mid = [(lastPt[0] + p[0]) / 2, (lastPt[1] + p[1]) / 2];
+    var st = state.strokes[state.strokes.length - 1];
+    if (!st) { return; }
+    st.pts.push(p);
+    seg(ictx, prevMid, lastPt, mid, strokeW);
+    seg(cctx, prevMid, lastPt, mid, strokeW);
+    prevMid = mid;
+    lastPt = p;
+  }
+
+  function onMove(e) {
+    if (!down) { return; }
+    e.preventDefault();
+    var list;
+    if (e.getCoalescedEvents) {
+      try { list = e.getCoalescedEvents(); } catch (err) { list = null; }
+    }
+    if (!list || !list.length) { list = [e]; }
+    for (var i = 0; i < list.length; i++) {
+      addPoint(toUnits(list[i]));
+    }
+    var now = Date.now();
+    if (now - lastCovAt > 110) {
+      lastCovAt = now;
+      updateProgress();
+    }
+  }
+
+  function onUp(e) {
+    if (!down) { return; }
+    down = false;
+    lastPt = null;
+    prevMid = null;
+    updateProgress();
+    if (!state.transformed && checkCoverage() >= THRESHOLD) {
+      scheduleTransform(480);
+    }
+  }
+
+  stage.addEventListener('pointerdown', onDown, { passive: false });
+  stage.addEventListener('pointermove', onMove, { passive: false });
+  stage.addEventListener('pointerup', onUp);
+  stage.addEventListener('pointercancel', onUp);
+
+  /* ---------- 진행률 ---------- */
+  function updateProgress() {
+    if (state.transformed) {
+      pfill.style.width = '100%';
+      return;
+    }
+    var v = checkCoverage();
+    state.cov = v;
+    pfill.style.width = (Math.min(1, v) * 100).toFixed(1) + '%';
+    if (v >= THRESHOLD) {
+      document.body.classList.add('ready');
+    } else {
+      document.body.classList.remove('ready');
+    }
+  }
+
+  /* ---------- 다시 그리기(리사이즈 대응) ---------- */
+  function paintStroke(ctx, st) {
+    var p = st.pts;
+    ctx.strokeStyle = st.color || cur().ink;
+    ctx.fillStyle = st.color || cur().ink;
+    ctx.globalAlpha = 1;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (p.length === 1) {
+      ctx.beginPath();
+      ctx.arc(p[0][0], p[0][1], st.w / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    if (p.length === 2) {
+      ctx.lineWidth = st.w;
+      ctx.beginPath();
+      ctx.moveTo(p[0][0], p[0][1]);
+      ctx.lineTo(p[1][0], p[1][1]);
+      ctx.stroke();
+      return;
+    }
+    ctx.lineWidth = st.w;
+    ctx.beginPath();
+    ctx.moveTo(p[0][0], p[0][1]);
+    for (var i = 1; i < p.length - 1; i++) {
+      var mx = (p[i][0] + p[i + 1][0]) / 2;
+      var my = (p[i][1] + p[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(p[i][0], p[i][1], mx, my);
+    }
+    var last = p[p.length - 1];
+    ctx.lineTo(last[0], last[1]);
+    ctx.stroke();
+  }
+
+  function replay() {
+    var k = inkCv.width / 100;
+    ictx.setTransform(1, 0, 0, 1, 0, 0);
+    ictx.clearRect(0, 0, inkCv.width, inkCv.height);
+    ictx.setTransform(k, 0, 0, k, 0, 0);
+    cctx.setTransform(1, 0, 0, 1, 0, 0);
+    cctx.clearRect(0, 0, CW, CW);
+    cctx.setTransform(CW / 100, 0, 0, CW / 100, 0, 0);
+    for (var i = 0; i < state.strokes.length; i++) {
+      paintStroke(ictx, state.strokes[i]);
+      paintStroke(cctx, state.strokes[i]);
+    }
+  }
+
+  /* ---------- 레이아웃 & 리사이즈 ---------- */
+  function layout() {
+    var w = wrap.clientWidth;
+    var h = wrap.clientHeight;
+    var size = Math.floor(Math.min(w, h));
+    if (!(size > 0)) { size = 320; }
+    if (size < 160) { size = 160; }
+    state.px = size;
+    stage.style.width = size + 'px';
+    stage.style.height = size + 'px';
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var px = Math.round(size * dpr);
+    guideCv.width = px;
+    guideCv.height = px;
+    inkCv.width = px;
+    inkCv.height = px;
+
+    buildMask();
+    drawGuide();
+    replay();
+    updateProgress();
+  }
+
+  var resizeTimer = null;
+  function onResize() {
+    if (resizeTimer) { clearTimeout(resizeTimer); }
+    resizeTimer = setTimeout(function () {
+      resizeTimer = null;
+      layout();
+    }, 140);
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', onResize);
+  }
+
+  /* =========================================================
+     변신
+     ========================================================= */
+  function scheduleTransform(delay) {
+    if (state.transformed || state.timer) { return; }
+    state.timer = setTimeout(function () {
+      state.timer = null;
+      doTransform();
+    }, (typeof delay === 'number' ? delay : 420));
+  }
+
+  function doTransform() {
+    if (state.transformed) { return; }
+    state.transformed = true;
+
+    var L = cur();
+    L.done = true;
+
+    chime();
+    stage.classList.add('morph');
+
+    var target = null;
+    for (var i = 0; i < scenes.length; i++) {
+      var isMine = scenes[i].getAttribute('data-id') === L.id;
+      scenes[i].classList.toggle('on', isMine);
+      if (isMine) { target = scenes[i]; }
+    }
+    artEl.classList.remove('in');
+    // 리플로우로 애니메이션 재시작
+    void artEl.offsetWidth;
+    artEl.classList.add('in');
+
+    showResult();
+    updateTabs();
+    burst();
+    ripple();
+
+    mainBtn.textContent = '다음 글자 →';
+    mainBtn.classList.add('next');
+    document.body.classList.remove('ready');
+    document.body.classList.add('done');
+    pfill.style.width = '100%';
+  }
+
+  function burst() {
+    var host = document.createElement('div');
+    host.className = 'burst';
+    var colors = ['#2B5B9E', '#C9A227', '#D4607F', '#2F6F5C', '#D08A3A', '#3A3E8C', '#E8C558'];
+    for (var i = 0; i < 20; i++) {
+      var s = document.createElement('i');
+      var a = (Math.PI * 2 * i) / 20 + Math.random() * 0.4;
+      var d = 70 + Math.random() * 130;
+      s.style.setProperty('--tx', (Math.cos(a) * d).toFixed(1) + 'px');
+      s.style.setProperty('--ty', (Math.sin(a) * d).toFixed(1) + 'px');
+      s.style.setProperty('--r', (Math.random() * 620 - 310).toFixed(0) + 'deg');
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = (Math.random() * 0.14).toFixed(2) + 's';
+      var sz = 7 + Math.random() * 9;
+      s.style.width = sz.toFixed(1) + 'px';
+      s.style.height = (sz * 0.72).toFixed(1) + 'px';
+      host.appendChild(s);
+    }
+    stage.appendChild(host);
+    setTimeout(function () {
+      if (host.parentNode) { host.parentNode.removeChild(host); }
+    }, 1800);
+  }
+
+  function ripple() {
+    rippleEl.classList.remove('go');
+    void rippleEl.offsetWidth;
+    rippleEl.classList.add('go');
+  }
+
+  /* ---------- 패널 ---------- */
+  function showHint() {
+    var L = cur();
+    hintChar.textContent = L.ch;
+    hintTxt.textContent = L.hint;
+    hintSub.textContent = L.sub;
+    hintBox.classList.add('show');
+    resBox.classList.remove('show');
+  }
+
+  function showResult() {
+    var L = cur();
+    resBox.classList.remove('show');
+    praiseEl.innerHTML = L.praise;
+    praiseEl.style.setProperty('--accent', L.accent);
+    qEl.textContent = '“' + L.tip + '”';
+    void resBox.offsetWidth;
+    resBox.classList.add('show');
+    hintBox.classList.remove('show');
+  }
+
+  /* ---------- 탭 ---------- */
+  function buildTabs() {
+    for (var i = 0; i < LETTERS.length; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab';
+      b.setAttribute('data-i', String(i));
+      b.setAttribute('aria-label', LETTERS[i].ch + ' 따라 쓰기');
+      b.innerHTML = '<span class="tj">' + LETTERS[i].ch + '</span><span class="tick">✓</span>';
+      b.addEventListener('click', makeTabHandler(i));
+      tabsEl.appendChild(b);
+    }
+  }
+
+  function makeTabHandler(i) {
+    return function () { go(i); };
+  }
+
+  function updateTabs() {
+    var tabs = tabsEl.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('on', i === state.idx);
+      tabs[i].classList.toggle('done', !!LETTERS[i].done);
+    }
+  }
+
+  /* =========================================================
+     초기화 / 이동
+     ========================================================= */
+  function clearBoard() {
+    if (state.timer) { clearTimeout(state.timer); state.timer = null; }
+    state.strokes = [];
+    state.cov = 0;
+    state.transformed = false;
+    down = false;
+    lastPt = null;
+    prevMid = null;
+
+    ictx.setTransform(1, 0, 0, 1, 0, 0);
+    ictx.clearRect(0, 0, inkCv.width, inkCv.height);
+    ictx.setTransform(inkCv.width / 100, 0, 0, inkCv.width / 100, 0, 0);
+    cctx.setTransform(1, 0, 0, 1, 0, 0);
+    cctx.clearRect(0, 0, CW, CW);
+    cctx.setTransform(CW / 100, 0, 0, CW / 100, 0, 0);
+
+    stage.classList.remove('morph');
+    artEl.classList.remove('in');
+    for (var i = 0; i < scenes.length; i++) { scenes[i].classList.remove('on'); }
+
+    pfill.style.width = '0%';
+    document.body.classList.remove('ready');
+    document.body.classList.remove('done');
+    mainBtn.textContent = '다 썼어요!';
+    mainBtn.classList.remove('next');
+
+    buildMask();
+    drawGuide();
+  }
+
+  function go(i) {
+    state.idx = i;
+    clearBoard();
+    updateTabs();
+    showHint();
+  }
+
+  function resetSame() {
+    clearBoard();
+    updateTabs();
+    showHint();
+  }
+
+  function nextLetter() {
+    go((state.idx + 1) % LETTERS.length);
+  }
+
+  /* =========================================================
+     이벤트 연결
+     ========================================================= */
+  againBtn.addEventListener('click', function () {
+    resetSame();
+  });
+
+  mainBtn.addEventListener('click', function () {
+    if (state.transformed) {
+      nextLetter();
+    } else {
+      scheduleTransform(60);
+    }
+  });
+
+  sndBtn.addEventListener('click', function () {
+    state.sound = !state.sound;
+    sndBtn.classList.toggle('muted', !state.sound);
+    if (state.sound) { unlockAudio(); }
+  });
+
+  // 더블탭 확대 방지
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+  // 캔버스 위에서 길게 눌러도 메뉴 안 뜨게
+  stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  /* =========================================================
+     시작
+     ========================================================= */
+  buildTabs();
+  layout();
+  updateTabs();
+  showHint();
+
+  // 폰트/레이아웃이 늦게 잡히는 경우 한 번 더
+  setTimeout(function () { layout(); }, 220);
+
+  // 디버그용 (필요 없으면 무시됨)
+  window.__seodang = {
+    letters: LETTERS,
+    state: state,
+    coverage: checkCoverage,
+    transform: function () { scheduleTransform(0); }
+  };
+})();
+</script>
+</body>
+</html>
