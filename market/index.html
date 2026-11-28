@@ -95,7 +95,7 @@
   /* ---------------- 가게 ---------------- */
   .stagewrap{position:relative; min-height:0; min-width:0; display:flex; align-items:center;}
   .shop{
-    position:relative; flex:1; height:100%; min-height:0; max-height:min(580px, 64vh); display:flex; flex-direction:column;
+    position:relative; flex:1; height:100%; min-height:0; max-height:min(500px, 60vh); display:flex; flex-direction:column;
     border-radius:22px; overflow:hidden;
     background:
       radial-gradient(90% 60% at 50% 12%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 62%),
@@ -140,7 +140,7 @@
     box-shadow:0 5px 9px -4px rgba(80,50,20,.55), inset 0 1px 0 rgba(255,255,255,.4);
   }
   .card{
-    flex:0 1 auto; width:clamp(114px, min(33vw, 26vh), 280px);
+    flex:0 1 auto; width:clamp(140px, min(62vw, 34vh), 300px);
     display:flex; flex-direction:column; align-items:center; gap:3px;
     padding:8px 8px 9px; border-radius:16px;
     background:linear-gradient(180deg,#FFFEFB,#FDF7EC);
@@ -148,10 +148,13 @@
     box-shadow:0 10px 20px -16px rgba(30,58,95,.6), inset 0 1px 0 #fff;
   }
   .cards.two{gap:0;}
-  .cards.two .card{width:clamp(96px, min(27vw, 22vh), 216px);}
-  .card .art{width:100%; aspect-ratio:1/1; max-height:min(230px, 32vh);}
+  .cards.two .card{width:clamp(104px, min(40vw, 26vh), 238px);}
+  .card .art{width:100%; aspect-ratio:1/1; max-height:min(300px, 34vh);}
   .card .art svg{width:100%; height:100%; display:block; filter:drop-shadow(0 3px 4px rgba(90,58,26,.16));}
-  .card .nm{font-size:13.5px; font-weight:800; color:#4A4237; line-height:1.15; text-align:center; word-break:keep-all;}
+  .card .nm{
+    font-size:13.5px; font-weight:800; color:#4A4237; line-height:1.18; text-align:center;
+    word-break:keep-all; min-height:2.36em; display:flex; align-items:center; justify-content:center;
+  }
   .ptag{
     margin-top:1px; padding:2px 9px 3px; border-radius:8px;
     background:linear-gradient(180deg,#FFF7E4,#F6E3BE);
@@ -184,7 +187,7 @@
     box-shadow:0 3px 6px -3px rgba(80,50,20,.5), inset 0 1px 0 rgba(255,255,255,.28);
   }
   .lantern{
-    position:absolute; top:0; width:17px; height:24px; z-index:2; pointer-events:none;
+    position:absolute; top:22px; width:17px; height:24px; z-index:2; pointer-events:none;
     border-radius:8px 8px 7px 7px;
     background:linear-gradient(180deg,#F6DCA8,#E8B96A);
     border:1.5px solid #C99A4E;
@@ -276,7 +279,7 @@
     border:1.5px dashed rgba(138,101,60,.42); border-radius:11px;
     transition:opacity .2s;
   }
-  .tray.has .trayempty{opacity:0;}
+  .tray.has .trayempty{opacity:0; visibility:hidden;}
   .moneyrow{
     position:relative; z-index:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
     gap:3px; width:100%; max-height:100%;
@@ -374,8 +377,8 @@
     .brand{padding:6px 8px;}
     .lv{min-width:44px; padding:0 7px; font-size:11.5px;}
     .lv b{font-size:14px;}
-    .card{width:clamp(104px, min(31vw, 24vh), 200px);}
-    .cards.two .card{width:clamp(88px, min(25vw, 20vh), 170px);}
+    .card{width:clamp(130px, min(60vw, 32vh), 260px);}
+    .cards.two .card{width:clamp(96px, min(39vw, 24vh), 200px);}
     .m.coin{width:29px; height:29px;}
     .m.bill{width:51px; height:27px;}
   }
