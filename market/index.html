@@ -187,7 +187,7 @@
     box-shadow:0 3px 6px -3px rgba(80,50,20,.5), inset 0 1px 0 rgba(255,255,255,.28);
   }
   .lantern{
-    position:absolute; top:22px; width:17px; height:24px; z-index:2; pointer-events:none;
+    position:absolute; top:26px; width:17px; height:24px; z-index:2; pointer-events:none;
     border-radius:8px 8px 7px 7px;
     background:linear-gradient(180deg,#F6DCA8,#E8B96A);
     border:1.5px solid #C99A4E;
@@ -202,7 +202,7 @@
     background:#C99A4E; transform:translateX(-50%); border-radius:0 0 3px 3px;
   }
   .lantern.l{left:16px;}
-  .lantern.r{right:16px;}
+  .lantern.r{right:auto; left:40px;}
 
   /* 축하 연출 */
   .burst{position:absolute; inset:0; z-index:8; pointer-events:none; display:grid; place-items:center;}
@@ -382,12 +382,39 @@
     .m.coin{width:29px; height:29px;}
     .m.bill{width:51px; height:27px;}
   }
+  @media (max-height:720px){
+    .roof{height:22px;}
+    .card{width:clamp(110px, min(52vw, 27vh), 220px);}
+    .cards.two .card{width:clamp(92px, min(38vw, 22vh), 190px);}
+    .card .art{max-height:min(180px, 24vh, calc(100dvh - 480px));}
+  }
   @media (max-height:660px){
     .roof{height:20px;}
-    .card .art{max-height:110px;}
     .btn{height:48px;}
-    .tray{min-height:66px;}
+    .tray{min-height:62px;}
     .msgrow{min-height:30px;}
+  }
+  /* 가로 모드 폰: 매장과 조작부를 좌우로 */
+  @media (orientation:landscape) and (max-height:560px){
+    .app{
+      max-width:100%;
+      grid-template-columns:minmax(0,1fr) minmax(280px, 380px);
+      grid-template-rows:auto auto auto auto auto 1fr;
+      gap:7px 9px;
+    }
+    .stagewrap{grid-column:1; grid-row:1 / span 6; height:100%;}
+    .top{grid-column:2; grid-row:1;}
+    .msgrow{grid-column:2; grid-row:2;}
+    .tray{grid-column:2; grid-row:3;}
+    .wallet{grid-column:2; grid-row:4;}
+    .actions{grid-column:2; grid-row:5;}
+    .foot{grid-column:2; grid-row:6; align-self:end;}
+    .shop{max-height:none;}
+    .sign{margin-top:6px; font-size:11.5px;}
+    .card{width:clamp(110px, min(40vw, 34vh), 230px);}
+    .cards.two .card{width:clamp(92px, min(30vw, 26vh), 190px);}
+    .card .art{max-height:min(190px, 34vh);}
+    .lantern{display:none;}
   }
   @media (prefers-reduced-motion:reduce){
     .burst,.stamp,.wallet.first .wbtn{display:none;}
