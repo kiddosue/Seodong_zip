@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="서당 과자점">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="format-detection" content="telephone=no">
+<title>서당.zip · 과자 가게 · 돈 세기</title>
+<style>
+  :root{
+    --paper:#FAF7F2;
+    --paper2:#F2EADD;
+    --navy:#1E3A5F;
+    --cobalt:#2B5B9E;
+    --gold:#C9A227;
+    --wood:#8E5E3C;
+    --wood-d:#6E452B;
+    --line:rgba(30,58,95,.12);
+    --muted:#8A8272;
+    --ok:#2C6B57;
+    --warn:#A9660F;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%; margin:0; padding:0; overflow:hidden; overscroll-behavior:none; -webkit-text-size-adjust:100%;}
+  body{
+    background: radial-gradient(120% 80% at 50% -10%, #FFFDF8 0%, #FAF7F2 42%, #F1E9DB 100%);
+    color:var(--navy);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    -webkit-font-smoothing:antialiased; letter-spacing:-.01em;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    opacity:.055; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:180px 180px;
+  }
+
+  .app{
+    position:fixed; inset:0; z-index:1;
+    display:grid;
+    grid-template-rows:auto minmax(0,1fr) auto auto auto auto auto;
+    gap:8px;
+    width:100%; max-width:620px; margin:0 auto;
+    padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+            calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  }
+
+  /* ---------------- 헤더 ---------------- */
+  .top{display:flex; align-items:center; gap:8px; min-height:44px;}
+  .brand{
+    display:flex; align-items:center; gap:6px; flex:none;
+    padding:6px 10px 6px 8px; border-radius:13px;
+    background:linear-gradient(180deg,#FFFDF8,#F7F1E6);
+    border:1px solid var(--line);
+    box-shadow:0 2px 6px rgba(30,58,95,.06), inset 0 1px 0 #fff;
+  }
+  .brand svg{width:20px; height:12px; display:block; color:var(--wood);}
+  .brand-txt{font-size:14.5px; font-weight:800; letter-spacing:-.03em; line-height:1; white-space:nowrap;}
+  .brand-txt .zip{color:var(--gold); font-weight:900;}
+  .levels{display:flex; gap:5px; margin-left:auto;}
+  .lv{
+    -webkit-appearance:none; appearance:none; cursor:pointer; touch-action:manipulation;
+    height:42px; min-width:48px; padding:0 9px; border-radius:13px;
+    border:1.5px solid var(--line);
+    background:linear-gradient(180deg,#FFFDF9,#F6F0E4);
+    color:var(--navy); font-family:inherit; font-size:12.5px; font-weight:800; letter-spacing:-.03em;
+    display:flex; align-items:baseline; justify-content:center; gap:2px;
+    box-shadow:0 1px 3px rgba(30,58,95,.05);
+    transition:transform .15s cubic-bezier(.2,.9,.3,1), background .2s, color .2s, box-shadow .2s, border-color .2s;
+  }
+  .lv b{font-size:15px; font-weight:900; line-height:1;}
+  .lv.on{
+    background:linear-gradient(180deg,#2E62A8,#1B3557); border-color:transparent; color:#FFF6E2;
+    box-shadow:0 5px 14px -5px rgba(30,58,95,.6), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .lv:active{transform:scale(.95);}
+  .snd{
+    width:40px; height:40px; flex:none; padding:0; border-radius:12px; cursor:pointer;
+    border:1.5px solid var(--line); background:rgba(255,255,255,.7); color:var(--navy);
+    display:flex; align-items:center; justify-content:center;
+    -webkit-appearance:none; appearance:none; touch-action:manipulation;
+  }
+  .snd svg{width:18px; height:18px;}
+  .snd .off{display:none;}
+  .snd.muted .on{display:none;}
+  .snd.muted .off{display:block;}
+  .snd.muted{color:#B9B2A2;}
+
+  /* ---------------- 가게 ---------------- */
+  .stagewrap{position:relative; min-height:0; min-width:0; display:flex;}
+  .shop{
+    position:relative; flex:1; min-height:0; display:flex; flex-direction:column;
+    border-radius:22px; overflow:hidden;
+    background:linear-gradient(180deg,#FFFCF5 0%,#FBF4E6 55%,#F4E8D3 100%);
+    border:1.5px solid rgba(30,58,95,.10);
+    box-shadow:0 18px 38px -24px rgba(30,58,95,.45), inset 0 1px 0 #fff;
+  }
+  .roof{
+    position:relative; height:26px; flex:none; margin:0 -1px;
+    background:linear-gradient(180deg,#66798D 0%,#3B4A58 62%,#2C3742 100%);
+    border-radius:20px 20px 0 0;
+  }
+  .roof::before{
+    content:""; position:absolute; inset:0; border-radius:inherit;
+    background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0 1.5px, transparent 1.5px 24px);
+  }
+  .roof::after{
+    content:""; position:absolute; left:-4px; right:-4px; bottom:-5px; height:9px; border-radius:5px;
+    background:linear-gradient(180deg,#3F4E5C,#252F38);
+    box-shadow:0 2px 5px rgba(30,40,50,.35);
+  }
+  .sign{
+    flex:none; align-self:center; margin-top:9px;
+    padding:3px 14px 4px; border-radius:8px;
+    background:linear-gradient(180deg,#A9764B,#8A5735);
+    border:1.5px solid #6E452B;
+    box-shadow:0 3px 0 #5E3A22, inset 0 1px 0 rgba(255,255,255,.28);
+    color:#FFF3DA; font-size:12.5px; font-weight:800; letter-spacing:.14em;
+    text-indent:.14em; white-space:nowrap;
+  }
+  .stage{
+    position:relative; flex:1; min-height:0;
+    display:flex; align-items:center; justify-content:center;
+    padding:6px 12px 0;
+  }
+  .cards{display:flex; align-items:flex-end; justify-content:center; gap:6px; width:100%;}
+  .card{
+    flex:0 1 auto; width:clamp(112px, 33vw, 172px);
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:8px 8px 9px; border-radius:16px;
+    background:linear-gradient(180deg,#FFFEFB,#FDF7EC);
+    border:1.5px solid rgba(30,58,95,.09);
+    box-shadow:0 10px 20px -16px rgba(30,58,95,.6), inset 0 1px 0 #fff;
+  }
+  .cards.two{gap:0;}
+  .cards.two .card{width:clamp(94px, 27vw, 150px);}
+  .card .art{width:100%; aspect-ratio:1/1; max-height:150px;}
+  .card .art svg{width:100%; height:100%; display:block; filter:drop-shadow(0 3px 4px rgba(90,58,26,.16));}
+  .card .nm{font-size:13.5px; font-weight:800; color:#4A4237; line-height:1.15; text-align:center; word-break:keep-all;}
+  .ptag{
+    margin-top:1px; padding:2px 9px 3px; border-radius:8px;
+    background:linear-gradient(180deg,#FFF7E4,#F6E3BE);
+    border:1px solid #DFC28C; color:#8A5A15;
+    font-size:14px; font-weight:900; letter-spacing:-.02em; line-height:1.1;
+    box-shadow:inset 0 1px 0 #fff;
+  }
+  .plus{
+    flex:none; width:24px; height:24px; border-radius:50%; margin:0 4px 26px;
+    display:grid; place-items:center;
+    background:linear-gradient(180deg,#FFFDF8,#F2E7D3); border:1.5px solid #E2CFAA;
+    color:#A9660F; font-size:15px; font-weight:900; line-height:1;
+    box-shadow:0 2px 4px rgba(120,80,40,.12);
+  }
+  .plaque{
+    position:absolute; top:9px; right:9px; z-index:5;
+    display:flex; align-items:center; gap:4px;
+    padding:3px 8px 3px 6px; border-radius:11px;
+    background:linear-gradient(180deg,#FFFDF8,#F6EDDC);
+    border:1.5px solid rgba(30,58,95,.12);
+    box-shadow:0 2px 6px rgba(30,58,95,.08);
+    font-size:13px; font-weight:900; color:#8A5A15;
+  }
+  .plaque svg{width:14px; height:14px; display:block;}
+  .plaque.bump{animation:bump .5s cubic-bezier(.2,.9,.3,1);}
+  @keyframes bump{0%{transform:scale(1);}35%{transform:scale(1.28) rotate(-4deg);}100%{transform:scale(1);}}
+  .floor{
+    flex:none; height:9px; margin:0 8px 8px; border-radius:5px;
+    background:linear-gradient(180deg,#C29566,#9A6B45);
+    box-shadow:0 3px 6px -3px rgba(80,50,20,.5), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+
+  /* 축하 연출 */
+  .burst{position:absolute; inset:0; z-index:8; pointer-events:none; display:grid; place-items:center;}
+  .burst i{
+    position:absolute; border-radius:2px; opacity:0;
+    animation:fly 1.2s cubic-bezier(.15,.7,.35,1) forwards;
+  }
+  @keyframes fly{
+    0%{opacity:0; transform:translate(0,0) rotate(0deg) scale(.3);}
+    14%{opacity:1;}
+    100%{opacity:0; transform:translate(var(--tx),var(--ty)) rotate(var(--r)) scale(1);}
+  }
+  .stamp{
+    position:absolute; left:50%; top:50%; z-index:9; pointer-events:none;
+    transform:translate(-50%,-50%) rotate(-8deg) scale(.4); opacity:0;
+    padding:7px 16px 8px; border-radius:12px;
+    border:3px solid #C0413C; color:#C0413C;
+    background:rgba(255,252,246,.9);
+    font-size:19px; font-weight:900; letter-spacing:-.02em; white-space:nowrap;
+    box-shadow:0 6px 16px -8px rgba(120,40,40,.5);
+  }
+  .stamp.go{animation:stampIn 1.7s cubic-bezier(.16,.84,.3,1) forwards;}
+  @keyframes stampIn{
+    0%{opacity:0; transform:translate(-50%,-50%) rotate(-18deg) scale(1.7);}
+    16%{opacity:1; transform:translate(-50%,-50%) rotate(-8deg) scale(.96);}
+    26%{transform:translate(-50%,-50%) rotate(-8deg) scale(1);}
+    78%{opacity:1;}
+    100%{opacity:0; transform:translate(-50%,-50%) rotate(-8deg) scale(1.04);}
+  }
+
+  /* ---------------- 메시지 줄 ---------------- */
+  .msgrow{display:flex; align-items:center; gap:7px; min-height:34px;}
+  .msg{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px;}
+  .msg .t{
+    font-size:13.5px; font-weight:800; color:var(--navy); line-height:1.25;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .msg .s{font-size:11px; color:var(--muted); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .msgrow.warn .msg .t{color:var(--warn);}
+  .msgrow.ok .msg .t{color:var(--ok);}
+  .msgrow.ok .msg .s{color:#7C8F84;}
+  .totalchip{
+    flex:none; height:32px; padding:0 9px; border-radius:10px; cursor:pointer;
+    display:flex; align-items:center; gap:4px;
+    -webkit-appearance:none; appearance:none; touch-action:manipulation;
+    border:1.5px solid #E2CFAA; background:linear-gradient(180deg,#FFFCF3,#F7EBD4);
+    color:#8A5A15; font-family:inherit; font-size:12.5px; font-weight:900; letter-spacing:-.02em;
+    box-shadow:inset 0 1px 0 #fff;
+    transition:transform .12s, opacity .2s;
+  }
+  .totalchip svg{width:13px; height:13px; opacity:.8;}
+  .totalchip:active{transform:scale(.95);}
+  .totalchip.off{background:linear-gradient(180deg,#F7F3EA,#F0E9DA); color:#A79C86; border-color:#DDD4C2;}
+  .totalchip.off .num{letter-spacing:.14em;}
+
+  /* ---------------- 쟁반 ---------------- */
+  .tray{
+    position:relative; min-height:74px; padding:6px 8px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:16px;
+    background:linear-gradient(180deg,#EEDBBD 0%,#E2C9A3 55%,#D3B285 100%);
+    border:1.5px solid #C3A175;
+    box-shadow:inset 0 3px 7px rgba(120,80,40,.20), inset 0 -2px 0 rgba(255,255,255,.35), 0 6px 14px -10px rgba(80,50,20,.5);
+    transition:transform .12s;
+  }
+  .tray.shake{animation:shake .42s;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);} 20%{transform:translateX(-6px);} 40%{transform:translateX(5px);}
+    60%{transform:translateX(-3px);} 80%{transform:translateX(2px);}
+  }
+  .trayempty{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; color:#9A7B52; font-size:12px; font-weight:700; text-align:center; pointer-events:none;
+    transition:opacity .2s;
+  }
+  .trayempty .n{font-size:15px;}
+  .tray.has .trayempty{opacity:0;}
+  .moneyrow{
+    position:relative; z-index:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+    gap:3px; width:100%; max-height:100%;
+  }
+  .m{
+    position:relative; padding:0; border:none; background:none; cursor:pointer;
+    -webkit-appearance:none; appearance:none; touch-action:manipulation;
+    animation:popIn .26s cubic-bezier(.2,1.4,.4,1) both;
+    transition:transform .12s, opacity .25s, filter .25s;
+    flex:none;
+  }
+  .m svg{display:block; width:100%; height:100%; filter:drop-shadow(0 1px 1.5px rgba(80,50,20,.3));}
+  .m.coin{width:32px; height:32px;}
+  .m.bill{width:56px; height:29px;}
+  .m:active{transform:scale(.9);}
+  @keyframes popIn{0%{transform:scale(.2) translateY(-14px); opacity:0;} 70%{transform:scale(1.12); opacity:1;} 100%{transform:scale(1);}}
+  .tray.done .m{pointer-events:none; opacity:.62; filter:saturate(.85);}
+
+  /* ---------------- 지갑 ---------------- */
+  .wallet{
+    display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:7px;
+    padding:7px 7px 5px; border-radius:18px;
+    background:linear-gradient(180deg,#8E5E3C,#6E452B);
+    border:1.5px solid #5E3A22;
+    box-shadow:0 8px 18px -12px rgba(80,50,20,.8), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 3px rgba(0,0,0,.18);
+    position:relative;
+  }
+  .wallet::before{
+    content:"지 갑"; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    padding:1px 9px 2px; border-radius:7px;
+    background:linear-gradient(180deg,#C9A227,#A9821A); color:#3D2F05;
+    font-size:9.5px; font-weight:900; letter-spacing:.2em; text-indent:.2em;
+    box-shadow:0 2px 4px rgba(60,40,10,.4);
+  }
+  .wbtn{
+    position:relative; padding:5px 2px 3px; border-radius:12px; cursor:pointer;
+    -webkit-appearance:none; appearance:none; touch-action:manipulation;
+    border:1.5px solid rgba(255,255,255,.35);
+    background:linear-gradient(180deg,#FFFDF6,#F3E9D6);
+    display:flex; flex-direction:column; align-items:center; gap:1px;
+    box-shadow:0 2px 0 rgba(50,30,10,.28), inset 0 1px 0 #fff;
+    transition:transform .12s cubic-bezier(.2,.9,.3,1), opacity .2s, filter .2s;
+    min-height:56px;
+  }
+  .wbtn .wrap{display:flex; align-items:center; justify-content:center; height:26px;}
+  .wbtn .wrap svg{display:block; filter:drop-shadow(0 1px 1px rgba(60,40,10,.25));}
+  .wbtn[data-d="100"] .wrap svg,.wbtn[data-d="500"] .wrap svg{width:26px; height:26px;}
+  .wbtn[data-d="1000"] .wrap svg,.wbtn[data-d="5000"] .wrap svg{width:50px; height:26px;}
+  .wbtn .cnt{font-size:10.5px; font-weight:900; color:#7A6A52; letter-spacing:-.02em; line-height:1;}
+  .wbtn:active{transform:translateY(2px) scale(.98);}
+  .wbtn.out{opacity:.42; filter:grayscale(.5);}
+  .wbtn.nope{animation:shake .35s;}
+  .wallet.done .wbtn{pointer-events:none; opacity:.6; filter:grayscale(.35);}
+  .wallet.first .wbtn:not(.out){animation:nudge 1.8s ease-in-out infinite;}
+  .wallet.first .wbtn:nth-child(2){animation-delay:.12s;}
+  .wallet.first .wbtn:nth-child(3){animation-delay:.24s;}
+  .wallet.first .wbtn:nth-child(4){animation-delay:.36s;}
+  @keyframes nudge{0%,86%,100%{transform:translateY(0);} 92%{transform:translateY(-3px);}}
+
+  /* ---------------- 버튼 ---------------- */
+  .actions{display:flex; gap:9px;}
+  .btn{
+    height:54px; border-radius:17px; border:none; cursor:pointer;
+    font-family:inherit; font-size:17px; font-weight:800; letter-spacing:-.03em;
+    -webkit-appearance:none; appearance:none; touch-action:manipulation;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    transition:transform .12s cubic-bezier(.2,.9,.3,1), box-shadow .12s, background .2s;
+  }
+  .btn:active{transform:translateY(2px) scale(.995);}
+  .btn-ghost{
+    flex:1; background:linear-gradient(180deg,#FFFFFF,#F6F0E4); color:var(--navy);
+    border:1.5px solid var(--line); box-shadow:0 3px 0 rgba(30,58,95,.07);
+  }
+  .btn-main{
+    flex:1.6; color:#FFF8EA;
+    background:linear-gradient(180deg,#3168B0,#1E3A5F);
+    box-shadow:0 5px 0 #152B47, 0 12px 22px -12px rgba(30,58,95,.8);
+  }
+  .btn-main:active{box-shadow:0 2px 0 #152B47;}
+  .btn-main.next{
+    background:linear-gradient(180deg,#3C8069,#245B4B);
+    box-shadow:0 5px 0 #173E33, 0 12px 22px -12px rgba(36,91,75,.8);
+    animation:glow 1.7s ease-in-out infinite;
+  }
+  @keyframes glow{0%,100%{filter:brightness(1);} 50%{filter:brightness(1.09);}}
+
+  .foot{
+    text-align:right; font-size:10px; font-weight:700; color:#B3A894;
+    letter-spacing:.02em; padding-right:2px; line-height:1;
+  }
+  .foot .at{color:#C2B49A;}
+
+  @media (max-width:380px){
+    .brand-txt{display:none;}
+    .brand{padding:6px 8px;}
+    .lv{min-width:44px; padding:0 7px; font-size:11.5px;}
+    .lv b{font-size:14px;}
+    .card{width:clamp(104px, 31vw, 150px);}
+    .cards.two .card{width:clamp(86px, 25vw, 130px);}
+    .m.coin{width:29px; height:29px;}
+    .m.bill{width:51px; height:27px;}
+  }
+  @media (max-height:660px){
+    .roof{height:20px;}
+    .card .art{max-height:110px;}
+    .btn{height:48px;}
+    .tray{min-height:66px;}
+    .msgrow{min-height:30px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .burst,.stamp,.wallet.first .wbtn{display:none;}
+    .m,.plaque.bump{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 22" aria-hidden="true">
+        <path d="M2 13 Q20 1.5 38 13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M5.5 13.4 h29" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M12 14.5 v6 M28 14.5 v6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-txt">서당<span class="zip">.zip</span></span>
+    </div>
+    <div class="levels" role="group" aria-label="난이도 고르기">
+      <button class="lv on" data-lv="1" type="button"><b>1</b>단계</button>
+      <button class="lv" data-lv="2" type="button"><b>2</b>단계</button>
+      <button class="lv" data-lv="3" type="button"><b>3</b>단계</button>
+    </div>
+    <button class="snd" id="snd" type="button" aria-label="소리 켜기 / 끄기">
+      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M16 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M18.6 6a8.2 8.2 0 0 1 0 12"/>
+      </svg>
+      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="stagewrap">
+    <div class="shop" id="shop">
+      <div class="roof" aria-hidden="true"></div>
+      <div class="sign">과 자 점</div>
+      <div class="stage">
+        <div class="cards" id="cards"></div>
+      </div>
+      <div class="floor" aria-hidden="true"></div>
+      <div class="plaque" id="plaque" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z" fill="#E3B93C" stroke="#B98F16" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <span id="starNum">0</span>
+      </div>
+    </div>
+  </main>
+
+  <section class="msgrow" id="msgrow" aria-live="polite">
+    <div class="msg">
+      <div class="t" id="msgT">얼마를 내면 될까요?</div>
+      <div class="s" id="msgS">지갑에서 돈을 골라 쟁반에 올려 보세요</div>
+    </div>
+    <button class="totalchip" id="totalchip" type="button" aria-pressed="true" aria-label="낸 금액 보기 / 숨기기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1.8 12S5.2 5.5 12 5.5 22.2 12 22.2 12 18.8 18.5 12 18.5 1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.1"/>
+      </svg>
+      <span class="num" id="totalNum">0원</span>
+    </button>
+  </section>
+
+  <section class="tray" id="tray" aria-label="돈을 올리는 쟁반">
+    <div class="trayempty" id="trayempty">
+      <span class="n">🪙</span>
+      <span>쟁반에 돈을 올려 보세요</span>
+    </div>
+    <div class="moneyrow" id="moneyRow"></div>
+  </section>
+
+  <section class="wallet" id="wallet" aria-label="지갑"></section>
+
+  <footer class="actions">
+    <button class="btn btn-ghost" id="resetBtn" type="button">↺ 다시</button>
+    <button class="btn btn-main" id="payBtn" type="button">계산하기</button>
+  </footer>
+
+  <div class="foot">서당.zip <span class="at">(@seodang.zip)</span></div>
+</div>
+
+<noscript><p style="padding:24px;font-size:16px">이 놀이는 자바스크립트가 필요해요. 사파리에서 다시 열어 주세요.</p></noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     그림 (인라인 SVG)
+     ========================================================= */
+  var ART = {
+    yakgwa:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><radialGradient id="ygA" cx=".35" cy=".28" r=".85">' +
+      '<stop offset="0" stop-color="#F2C97F"/><stop offset=".5" stop-color="#D4903A"/><stop offset="1" stop-color="#9E5E1B"/>' +
+      '</radialGradient></defs>' +
+      '<ellipse cx="50" cy="86" rx="30" ry="5.5" fill="#7A4B22" opacity=".13"/>' +
+      '<g transform="translate(61,47) rotate(14)" fill="url(#ygA)" opacity=".92">' +
+      '<circle r="18"/><circle cx="0" cy="-17" r="8.6"/><circle cx="12" cy="-12" r="8.6"/>' +
+      '<circle cx="17" cy="0" r="8.6"/><circle cx="12" cy="12" r="8.6"/><circle cx="0" cy="17" r="8.6"/>' +
+      '<circle cx="-12" cy="12" r="8.6"/><circle cx="-17" cy="0" r="8.6"/><circle cx="-12" cy="-12" r="8.6"/>' +
+      '</g>' +
+      '<g transform="translate(44,52)" fill="url(#ygA)">' +
+      '<circle r="19.5"/><circle cx="0" cy="-18.5" r="9.4"/><circle cx="13" cy="-13" r="9.4"/>' +
+      '<circle cx="18.5" cy="0" r="9.4"/><circle cx="13" cy="13" r="9.4"/><circle cx="0" cy="18.5" r="9.4"/>' +
+      '<circle cx="-13" cy="13" r="9.4"/><circle cx="-18.5" cy="0" r="9.4"/><circle cx="-13" cy="-13" r="9.4"/>' +
+      '</g>' +
+      '<g transform="translate(44,52)" stroke="#9A5F22" stroke-width="1.5" opacity=".42" stroke-linecap="round">' +
+      '<path d="M-6.5,-6.5 L6.5,6.5"/><path d="M6.5,-6.5 L-6.5,6.5"/><path d="M0,-9.5 L0,9.5"/><path d="M-9.5,0 L9.5,0"/>' +
+      '</g>' +
+      '<g transform="translate(44,52)">' +
+      '<path d="M-14,-16.5 A 20 20 0 0 1 4,-20.5" stroke="#F9E4BE" stroke-width="3.4" fill="none" opacity=".8" stroke-linecap="round"/>' +
+      '<circle cx="9.5" cy="-11.5" r="2.1" fill="#F9E4BE" opacity=".7"/>' +
+      '</g></svg>',
+
+    candy:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><radialGradient id="cdA" cx=".34" cy=".26" r=".8">' +
+      '<stop offset="0" stop-color="#FFCED9"/><stop offset=".55" stop-color="#F07E9A"/><stop offset="1" stop-color="#C64E6B"/>' +
+      '</radialGradient></defs>' +
+      '<ellipse cx="50" cy="84" rx="26" ry="5" fill="#7A4B22" opacity=".12"/>' +
+      '<path d="M23,50 L6,34 Q1,50 6,66 Z" fill="#FBD3DE" stroke="#D9809A" stroke-width="1.7" stroke-linejoin="round"/>' +
+      '<path d="M77,50 L94,34 Q99,50 94,66 Z" fill="#FBD3DE" stroke="#D9809A" stroke-width="1.7" stroke-linejoin="round"/>' +
+      '<ellipse cx="50" cy="50" rx="28" ry="22.5" fill="url(#cdA)" stroke="#B8455F" stroke-width="1.9"/>' +
+      '<path d="M33,50 q8.5,-13 17,0 q8.5,13 17,0" stroke="#FFF2F6" stroke-width="5.6" fill="none" opacity=".5" stroke-linecap="round"/>' +
+      '<path d="M33,62 q8.5,-9 17,0 q8.5,9 17,0" stroke="#FFF2F6" stroke-width="3.2" fill="none" opacity=".32" stroke-linecap="round"/>' +
+      '<ellipse cx="39" cy="38" rx="7.5" ry="4.4" fill="#fff" opacity=".55" transform="rotate(-22 39 38)"/>' +
+      '<circle cx="22" cy="22" r="1.8" fill="#F4B7C6"/><circle cx="79" cy="26" r="1.4" fill="#F4B7C6"/>' +
+      '</svg>',
+
+    bungeo:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><linearGradient id="bgA" x1="0" y1="0" x2=".3" y2="1">' +
+      '<stop offset="0" stop-color="#F4C57E"/><stop offset=".55" stop-color="#DA9C48"/><stop offset="1" stop-color="#B2742C"/>' +
+      '</linearGradient></defs>' +
+      '<ellipse cx="50" cy="82" rx="32" ry="5.5" fill="#7A4B22" opacity=".13"/>' +
+      '<path d="M18,52 L3,34 Q7,52 3,70 Z" fill="#E4AE63" stroke="#A8692B" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M14,52 C16,30 38,20 60,25 C78,29 88,40 87,51 C86,64 74,74 56,75 C36,76 16,70 14,52 Z" fill="url(#bgA)" stroke="#A8692B" stroke-width="2.2"/>' +
+      '<g stroke="#B4762E" stroke-width="1.4" opacity=".38" fill="none" stroke-linecap="round">' +
+      '<path d="M34,34 q6,6 0,12"/><path d="M44,30 q7,7 0,14"/><path d="M54,29 q7,7 0,14"/>' +
+      '</g>' +
+      '<circle cx="68" cy="44" r="3.4" fill="#4A2E13"/><circle cx="69" cy="43" r="1.1" fill="#fff"/>' +
+      '<path d="M76,54 q5,3 0,7" stroke="#4A2E13" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<path d="M40,32 q10,-4 18,0" stroke="#FCE3B4" stroke-width="3" fill="none" opacity=".65" stroke-linecap="round"/>' +
+      '<g stroke="#C9BFA8" stroke-width="2.2" fill="none" opacity=".5" stroke-linecap="round">' +
+      '<path d="M44,18 q-4,-5 0,-9"/><path d="M57,14 q-4,-5 0,-8"/>' +
+      '</g></svg>',
+
+    yogurt:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><linearGradient id="ygB" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#FFFEFA"/><stop offset="1" stop-color="#E6DECD"/>' +
+      '</linearGradient></defs>' +
+      '<ellipse cx="50" cy="88" rx="23" ry="4.6" fill="#7A4B22" opacity=".12"/>' +
+      '<path d="M41,24 h18 v6 c0,3 9,7 9,18 v28 c0,6 -5,10 -11,10 h-14 c-6,0 -11,-4 -11,-10 v-28 c0,-11 9,-15 9,-18 z" fill="url(#ygB)" stroke="#C9BFA8" stroke-width="2"/>' +
+      '<path d="M32.6,55 h34.8 v9 c0,6 -5,10 -11,10 h-12.8 c-6,0 -11,-4 -11,-10 z" fill="#8FBFDD"/>' +
+      '<path d="M32.6,55 h34.8 v9 c0,6 -5,10 -11,10 h-12.8 c-6,0 -11,-4 -11,-10 z" fill="none" stroke="#6D9AB8" stroke-width="1" opacity=".5"/>' +
+      '<g fill="#FFF" opacity=".95"><circle cx="44" cy="63" r="3.2"/><circle cx="53" cy="60.5" r="2.2"/><circle cx="56" cy="66" r="1.6"/></g>' +
+      '<path d="M35,18 h30 v7 a4 4 0 0 1 -4,4 h-22 a4 4 0 0 1 -4,-4 z" fill="#DAE6EE" stroke="#A8BCCB" stroke-width="1.6"/>' +
+      '<g stroke="#B8CAD6" stroke-width="1.1" opacity=".9"><path d="M42,19 v8"/><path d="M50,19 v8"/><path d="M58,19 v8"/></g>' +
+      '<path d="M37,44 q-1.4,12 0,19" stroke="#fff" stroke-width="3" opacity=".85" fill="none" stroke-linecap="round"/>' +
+      '</svg>',
+
+    gangjeong:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><radialGradient id="gjA" cx=".35" cy=".3" r=".8">' +
+      '<stop offset="0" stop-color="#FBEFD6"/><stop offset=".6" stop-color="#EFD4A6"/><stop offset="1" stop-color="#D2AC70"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="gjC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF5E5"/><stop offset="1" stop-color="#E5CFA9"/></linearGradient></defs>' +
+      '<ellipse cx="50" cy="88" rx="26" ry="5" fill="#7A4B22" opacity=".12"/>' +
+      '<path d="M30,50 L70,50 L64,86 Q50,90 36,86 Z" fill="url(#gjC)" stroke="#C2A377" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<g stroke="#C2A377" stroke-width="1.1" opacity=".45"><path d="M40,52 L37,86"/><path d="M50,52 L50,88"/><path d="M60,52 L63,86"/></g>' +
+      '<g fill="url(#gjA)" stroke="#C9A265" stroke-width="1.4">' +
+      '<circle cx="37" cy="45" r="11.5"/><circle cx="63" cy="45" r="11.5"/><circle cx="50" cy="37" r="13"/>' +
+      '</g>' +
+      '<path d="M30,50 h40 L69,55.5 Q50,58.5 31,55.5 Z" fill="url(#gjC)" stroke="#C2A377" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<g fill="#E9CB96" opacity=".95">' +
+      '<circle cx="33" cy="41" r="2"/><circle cx="40" cy="50" r="2.2"/><circle cx="44" cy="37" r="1.8"/>' +
+      '<circle cx="56" cy="33" r="2"/><circle cx="59" cy="48" r="2"/><circle cx="67" cy="41" r="1.8"/><circle cx="52" cy="43" r="2.2"/>' +
+      '</g>' +
+      '<g fill="#6E4A22" opacity=".5"><circle cx="36" cy="44" r="1"/><circle cx="49" cy="34" r="1"/><circle cx="62" cy="44" r="1"/></g>' +
+      '</svg>',
+
+    tteok:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><linearGradient id="tkA" x1="0" y1="0" x2=".2" y2="1">' +
+      '<stop offset="0" stop-color="#FFF9EE"/><stop offset="1" stop-color="#EEE0C6"/></linearGradient>' +
+      '<linearGradient id="tkS" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#C05234"/><stop offset="1" stop-color="#8A2F1D"/></linearGradient></defs>' +
+      '<ellipse cx="50" cy="91" rx="20" ry="4.6" fill="#7A4B22" opacity=".12"/>' +
+      '<rect x="47.6" y="14" width="4.8" height="78" rx="2.4" fill="#E4C893" stroke="#BD9A5E" stroke-width="1.1"/>' +
+      '<g transform="rotate(-4 50 28)"><rect x="28" y="19" width="44" height="17" rx="8.5" fill="url(#tkA)" stroke="#D3BF9E" stroke-width="1.4"/>' +
+      '<rect x="29.4" y="20.4" width="41.2" height="14.2" rx="7.1" fill="url(#tkS)" opacity=".95"/>' +
+      '<path d="M35,22.4 h26" stroke="#F0B49E" stroke-width="2.2" opacity=".45" stroke-linecap="round"/></g>' +
+      '<g transform="rotate(3 50 52)"><rect x="27" y="43" width="46" height="17" rx="8.5" fill="url(#tkA)" stroke="#D3BF9E" stroke-width="1.4"/>' +
+      '<rect x="28.4" y="44.4" width="43.2" height="14.2" rx="7.1" fill="url(#tkS)" opacity=".95"/>' +
+      '<path d="M34,46.4 h27" stroke="#F0B49E" stroke-width="2.2" opacity=".45" stroke-linecap="round"/></g>' +
+      '<g transform="rotate(-2 50 76)"><rect x="29" y="67" width="42" height="17" rx="8.5" fill="url(#tkA)" stroke="#D3BF9E" stroke-width="1.4"/>' +
+      '<rect x="30.4" y="68.4" width="39.2" height="14.2" rx="7.1" fill="url(#tkS)" opacity=".95"/>' +
+      '<path d="M36,70.4 h24" stroke="#F0B49E" stroke-width="2.2" opacity=".45" stroke-linecap="round"/></g>' +
+      '<g fill="#FFF6E2" opacity=".85">' +
+      '<circle cx="41" cy="26" r="1.1"/><circle cx="55" cy="30" r="1.1"/><circle cx="47" cy="50" r="1.1"/>' +
+      '<circle cx="60" cy="52" r="1.1"/><circle cx="39" cy="74" r="1.1"/><circle cx="54" cy="76" r="1.1"/>' +
+      '</g></svg>',
+
+    sikhye:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><linearGradient id="shA" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#E5AE54"/><stop offset=".45" stop-color="#F7DA9F"/><stop offset="1" stop-color="#D9A040"/>' +
+      '</linearGradient></defs>' +
+      '<ellipse cx="50" cy="89" rx="22" ry="4.6" fill="#7A4B22" opacity=".12"/>' +
+      '<path d="M38,26 h24 v6 c0,4 10,9 10,22 v24 c0,7 -6,12 -13,12 h-18 c-7,0 -13,-5 -13,-12 v-24 c0,-13 10,-18 10,-22 z" fill="#FFFDF7" stroke="#C9C2B0" stroke-width="2"/>' +
+      '<path d="M33.6,54 c0,-9 9,-13 9,-16 h14.8 c0,3 9,7 9,16 v24 c0,6 -5,10 -12,10 h-8.8 c-7,0 -12,-4 -12,-10 z" fill="url(#shA)"/>' +
+      '<g fill="#FFF9E8" opacity=".85">' +
+      '<ellipse cx="42" cy="72" rx="3" ry="1.9" transform="rotate(-20 42 72)"/>' +
+      '<ellipse cx="53" cy="79" rx="3" ry="1.9" transform="rotate(15 53 79)"/>' +
+      '<ellipse cx="60" cy="70" rx="3" ry="1.9" transform="rotate(-10 60 70)"/>' +
+      '<ellipse cx="47" cy="63" rx="2.6" ry="1.7" transform="rotate(30 47 63)"/>' +
+      '</g>' +
+      '<rect x="36" y="17" width="28" height="10" rx="4" fill="#8E6A4A" stroke="#6E4E36" stroke-width="1.4"/>' +
+      '<rect x="38" y="14" width="24" height="5" rx="2.5" fill="#B08A66"/>' +
+      '<path d="M36.5,58 q-1.6,14 0.6,20" stroke="#fff" stroke-width="3" opacity=".6" fill="none" stroke-linecap="round"/>' +
+      '</svg>',
+
+    hotteok:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><radialGradient id="htA" cx=".4" cy=".28" r=".82">' +
+      '<stop offset="0" stop-color="#F2C47A"/><stop offset=".55" stop-color="#D28E3C"/><stop offset="1" stop-color="#9E5E1C"/>' +
+      '</radialGradient></defs>' +
+      '<ellipse cx="50" cy="84" rx="33" ry="6" fill="#7A4B22" opacity=".13"/>' +
+      '<ellipse cx="50" cy="54" rx="35" ry="28" fill="url(#htA)" stroke="#8E5320" stroke-width="2.2"/>' +
+      '<path d="M36,46 q11,-9 29,-2 q2,10 -6,14 q-15,4 -23,-12 z" fill="#6B3A12"/>' +
+      '<path d="M40,44 q8,-5 19,-2" stroke="#8B5326" stroke-width="2" fill="none" opacity=".75"/>' +
+      '<path d="M53,57 q1,7 -2,10" stroke="#7A4315" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+      '<g fill="#FFF6E0" opacity=".85">' +
+      '<circle cx="27" cy="46" r="1.6"/><circle cx="23" cy="58" r="1.5"/><circle cx="35" cy="70" r="1.6"/>' +
+      '<circle cx="66" cy="33" r="1.6"/><circle cx="74" cy="52" r="1.5"/><circle cx="58" cy="72" r="1.6"/><circle cx="70" cy="66" r="1.4"/>' +
+      '</g>' +
+      '<path d="M30,37 A 29 24 0 0 1 52,30" stroke="#FCE2B4" stroke-width="3.4" fill="none" opacity=".6" stroke-linecap="round"/>' +
+      '</svg>',
+
+    nurungji:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><linearGradient id="nrA" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#F0DDC0"/><stop offset="1" stop-color="#D1B58B"/></linearGradient></defs>' +
+      '<ellipse cx="50" cy="90" rx="26" ry="5" fill="#7A4B22" opacity=".12"/>' +
+      '<path d="M28,26 h44 l-4,60 q-18,5 -36,0 z" fill="url(#nrA)" stroke="#B08F63" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="M28,26 h44 l-2,6.5 q-10,-4 -20,0 q-10,4 -20,0 z" fill="#C9A87C" opacity=".65"/>' +
+      '<path d="M27,26 h46" stroke="#8E6A42" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<rect x="35" y="44" width="30" height="30" rx="5" fill="#FBF1DA" stroke="#C9A87C" stroke-width="1.6"/>' +
+      '<g fill="#F2DEB4" stroke="#DCC08A" stroke-width="1.1">' +
+      '<rect x="39" y="51" width="10" height="9" rx="2" transform="rotate(-8 44 55)"/>' +
+      '<rect x="51" y="49" width="10" height="9" rx="2" transform="rotate(10 56 53)"/>' +
+      '<rect x="41" y="62" width="10" height="9" rx="2" transform="rotate(6 46 66)"/>' +
+      '<rect x="52" y="62" width="9" height="8" rx="2" transform="rotate(-12 56 66)"/>' +
+      '</g>' +
+      '<path d="M35,80 h30" stroke="#8E6A42" stroke-width="1.6" opacity=".35"/>' +
+      '</svg>',
+
+    yeot:
+      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><linearGradient id="ytA" x1="0" y1="0" x2=".3" y2="1">' +
+      '<stop offset="0" stop-color="#F8DC96"/><stop offset=".5" stop-color="#DEAA46"/><stop offset="1" stop-color="#A7711F"/>' +
+      '</linearGradient></defs>' +
+      '<ellipse cx="50" cy="85" rx="30" ry="5.5" fill="#7A4B22" opacity=".13"/>' +
+      '<path d="M14,71 h72 v9 q-36,6 -72,0 z" fill="#C9A87C" stroke="#A9885C" stroke-width="1.6"/>' +
+      '<path d="M14,71 h72" stroke="#8E6A42" stroke-width="2.2"/>' +
+      '<path d="M26,71 L28,41 q2,-8 10,-8 h24 q9,0 11,8 l3,30 z" fill="url(#ytA)" stroke="#8E5E18" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<g stroke="#FCEBBF" stroke-width="3.2" opacity=".5" fill="none" stroke-linecap="round">' +
+      '<path d="M36,44 q-0.5,12 0.5,20"/><path d="M50,40 q0,12 0,24"/><path d="M63,44 q1,12 2,20"/>' +
+      '</g>' +
+      '<g fill="#8E5E18" opacity=".32"><circle cx="40" cy="58" r="1.4"/><circle cx="56" cy="52" r="1.4"/><circle cx="62" cy="64" r="1.3"/></g>' +
+      '<g stroke="#E8DCBB" stroke-width="1.6" stroke-linecap="round" opacity=".9">' +
+      '<path d="M32,33 l2.5,-4"/><path d="M44,30 l1.5,-4"/><path d="M56,29 l2.5,-4"/><path d="M68,33 l1.5,-4"/>' +
+      '</g></svg>'
+  };
+
+  /* ---------- 돈 그림 ---------- */
+  function coinSVG(denom){
+    var silver = denom === 100;
+    var gid = 'cn' + denom;
+    var g1 = silver ? '#F8FBFD' : '#FFF8E2';
+    var g2 = silver ? '#D2DCE6' : '#E3C87C';
+    var g3 = silver ? '#93A2B2' : '#B08F3C';
+    var edge = silver ? '#7E8D9D' : '#8E6E22';
+    var ink  = silver ? '#4E5D6C' : '#6B5210';
+    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><radialGradient id="' + gid + '" cx=".34" cy=".27" r=".82">' +
+      '<stop offset="0" stop-color="' + g1 + '"/><stop offset=".5" stop-color="' + g2 + '"/><stop offset="1" stop-color="' + g3 + '"/>' +
+      '</radialGradient></defs>' +
+      '<circle cx="50" cy="50" r="45" fill="url(#' + gid + ')"/>' +
+      '<circle cx="50" cy="50" r="45" fill="none" stroke="' + edge + '" stroke-width="2.6"/>' +
+      '<circle cx="50" cy="50" r="36" fill="none" stroke="' + edge + '" stroke-width="1.5" opacity=".45"/>' +
+      '<text x="50" y="61.5" text-anchor="middle" font-size="31" font-weight="800" fill="' + ink + '">' + denom + '</text>' +
+      '<path d="M25,31 A 31 31 0 0 1 51,17.5" stroke="#fff" stroke-width="5.5" fill="none" opacity=".65" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  function billSVG(denom){
+    var blue = denom === 1000;
+    var gid = 'bn' + denom;
+    var c1 = blue ? '#63A2D4' : '#D27B88';
+    var c2 = blue ? '#3E7CB4' : '#B2505F';
+    var c3 = blue ? '#2A5D8C' : '#8E3A48';
+    var edge = blue ? '#1F4A70' : '#6E2A36';
+    var label = blue ? '1,000' : '5,000';
+    var sub = blue ? '천 원' : '오천 원';
+    return '<svg viewBox="0 0 148 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + c1 + '"/><stop offset=".5" stop-color="' + c2 + '"/><stop offset="1" stop-color="' + c3 + '"/>' +
+      '</linearGradient></defs>' +
+      '<rect x="1.5" y="1.5" width="145" height="73" rx="8" fill="url(#' + gid + ')" stroke="' + edge + '" stroke-width="2.4"/>' +
+      '<rect x="8" y="8" width="132" height="60" rx="5" fill="none" stroke="#fff" stroke-width="1.3" opacity=".38"/>' +
+      '<circle cx="32" cy="38" r="17.5" fill="#fff" opacity=".17"/>' +
+      '<circle cx="32" cy="38" r="10.5" fill="none" stroke="#fff" stroke-width="1.5" opacity=".34"/>' +
+      '<text x="58" y="42" font-size="25" font-weight="900" fill="#FFF6EC" opacity=".97">' + label + '</text>' +
+      '<text x="59" y="58" font-size="10.5" font-weight="800" fill="#FFF6EC" opacity=".62">' + sub + ' · 서당 놀이돈</text>' +
+      '<path d="M112,20 h14 M112,26 h18 M112,32 h12" stroke="#fff" stroke-width="1.6" opacity=".22" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  var MONEY = {
+    100:  {kind:'coin', art:coinSVG(100),  label:'100원'},
+    500:  {kind:'coin', art:coinSVG(500),  label:'500원'},
+    1000: {kind:'bill', art:billSVG(1000), label:'1,000원'},
+    5000: {kind:'bill', art:billSVG(5000), label:'5,000원'}
+  };
+
+  /* =========================================================
+     문제 데이터
+     ========================================================= */
+  var P1 = [
+    {art:'yakgwa',    name:'꿀약과',   price:300},
+    {art:'candy',     name:'사탕',     price:400},
+    {art:'bungeo',    name:'붕어빵',   price:500},
+    {art:'yogurt',    name:'요구르트', price:600},
+    {art:'gangjeong', name:'강정',     price:700},
+    {art:'tteok',     name:'떡꼬치',   price:800},
+    {art:'nurungji',  name:'누룽지',   price:900}
+  ];
+  var P2 = [
+    {art:'yakgwa',    name:'약과 한 상자',     price:1200},
+    {art:'bungeo',    name:'붕어빵 세 마리',   price:1500},
+    {art:'hotteok',   name:'호떡 세 개',       price:1800},
+    {art:'sikhye',    name:'식혜 두 병',       price:2000},
+    {art:'tteok',     name:'떡꼬치 세 개',     price:2300},
+    {art:'gangjeong', name:'강정 한 봉지',     price:2600},
+    {art:'nurungji',  name:'누룽지 선물 세트', price:2800}
+  ];
+  var P3 = [
+    {art:'yakgwa',    name:'약과 한 봉지',   price:1300},
+    {art:'hotteok',   name:'호떡 네 개',     price:1600},
+    {art:'sikhye',    name:'식혜 두 병',     price:1700},
+    {art:'tteok',     name:'떡꼬치 네 개',   price:1900},
+    {art:'bungeo',    name:'붕어빵 네 마리', price:2100},
+    {art:'gangjeong', name:'강정 한 봉지',   price:2400},
+    {art:'nurungji',  name:'누룽지 대봉지',  price:2600},
+    {art:'yeot',      name:'엿 선물 세트',   price:2800},
+    {art:'yakgwa',    name:'약과 선물 세트', price:3200}
+  ];
+
+  var LEVELS = {
+    1:{ tip:'얼마를 내면 될까요?',  sub:'지갑에서 돈을 골라 쟁반에 올려 보세요',
+        denoms:[100,500],            stock:{100:9, 500:4},
+        pool:P1, count:1 },
+    2:{ tip:'지폐도 써 볼까요?',    sub:'1,000원 지폐와 동전을 섞어서 내 봐요',
+        denoms:[100,500,1000],       stock:{100:10, 500:6, 1000:5},
+        pool:P2, count:1 },
+    3:{ tip:'두 개를 다 사려면?',   sub:'두 간식 값을 합쳐서 딱 맞게 내 봐요',
+        denoms:[100,500,1000,5000],  stock:{100:10, 500:6, 1000:5, 5000:2},
+        pool:P3, count:2 }
+  };
+
+  var PRAISE = [
+    ['딱 맞았어요!', '한 번에 정확하게 셌어요'],
+    ['짝짝짝! 정확해요', '동전을 하나도 안 틀렸어요'],
+    ['우와, 통과!', '계산이 아주 야무져요'],
+    ['정답이에요!', '거스름돈 없이 딱 맞췄어요'],
+    ['멋져요!', '이번엔 스스로 셌네요']
+  ];
+
+  /* =========================================================
+     상태 / 저장
+     ========================================================= */
+  var KEY = 'seodang.market.v1';
+  var state = {
+    level: 1,
+    problem: null,
+    tray: [],
+    stock: {},
+    price: 0,
+    done: false,
+    stars: 0,
+    sound: true,
+    hint: true,
+    uid: 1,
+    firstTap: false
+  };
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      if(typeof o.stars === 'number' && o.stars >= 0) state.stars = Math.min(o.stars, 9999);
+      if(o.sound === false) state.sound = false;
+      if(o.hint === false) state.hint = false;
+      if(o.level >= 1 && o.level <= 3) state.level = o.level;
+    }catch(e){}
+  }
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify({stars:state.stars, sound:state.sound, hint:state.hint, level:state.level}));
+    }catch(e){}
+  }
+
+  /* =========================================================
+     DOM
+     ========================================================= */
+  var $ = function(s){ return document.querySelector(s); };
+  var shopEl   = $('#shop');
+  var cardsEl  = $('#cards');
+  var plaqueEl = $('#plaque');
+  var starNum  = $('#starNum');
+  var msgrow   = $('#msgrow');
+  var msgT     = $('#msgT');
+  var msgS     = $('#msgS');
+  var chipEl   = $('#totalchip');
+  var totalNum = $('#totalNum');
+  var trayEl   = $('#tray');
+  var trayEmpty= $('#trayempty');
+  var moneyRow = $('#moneyRow');
+  var walletEl = $('#wallet');
+  var payBtn   = $('#payBtn');
+  var resetBtn = $('#resetBtn');
+  var sndBtn   = $('#snd');
+  var lvBtns   = document.querySelectorAll('.lv');
+
+  /* =========================================================
+     오디오
+     ========================================================= */
+  var ac = null, master = null, noiseBuf = null;
+
+  function audioReady(){
+    if(!state.sound) return null;
+    if(!ac){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      try{
+        ac = new AC();
+        master = ac.createGain();
+        master.gain.value = 0.34;
+        master.connect(ac.destination);
+      }catch(e){ ac = null; return null; }
+    }
+    if(ac.state === 'suspended' && ac.resume){ ac.resume(); }
+    return ac;
+  }
+
+  function tone(freq, when, dur, gain, type){
+    if(!ac) return;
+    var t = ac.currentTime + when;
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0003, gain), t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  function noise(when, dur, freq, q, gain){
+    if(!ac) return;
+    if(!noiseBuf){
+      var len = Math.floor(ac.sampleRate * 0.2);
+      noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for(var i=0;i<len;i++){ d[i] = Math.random()*2-1; }
+    }
+    var t = ac.currentTime + when;
+    var src = ac.createBufferSource();
+    var f = ac.createBiquadFilter();
+    var g = ac.createGain();
+    src.buffer = noiseBuf;
+    f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0003, gain), t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t); src.stop(t + dur + 0.04);
+  }
+
+  function sfx(name){
+    if(!state.sound) return;
+    if(!audioReady()) return;
+    if(name === 'coin'){
+      tone(1720, 0, 0.10, 0.09, 'sine');
+      tone(2360, 0.008, 0.09, 0.05, 'sine');
+      noise(0, 0.07, 4200, 2.2, 0.035);
+    } else if(name === 'bill'){
+      noise(0, 0.14, 1700, 0.9, 0.05);
+      noise(0.02, 0.10, 3200, 1.4, 0.03);
+      tone(760, 0.02, 0.09, 0.03, 'triangle');
+    } else if(name === 'back'){
+      tone(880, 0, 0.09, 0.055, 'sine');
+      tone(620, 0.05, 0.10, 0.04, 'sine');
+    } else if(name === 'need'){
+      tone(392, 0, 0.20, 0.07, 'sine');
+      tone(311, 0.14, 0.28, 0.06, 'sine');
+    } else if(name === 'over'){
+      tone(494, 0, 0.14, 0.06, 'triangle');
+      tone(392, 0.13, 0.22, 0.055, 'triangle');
+    } else if(name === 'nope'){
+      tone(220, 0, 0.12, 0.045, 'square');
+    } else if(name === 'win'){
+      var notes = [523.25, 659.25, 783.99, 1046.5];
+      for(var i=0;i<notes.length;i++){
+        tone(notes[i], i*0.085, 0.55, 0.085, 'sine');
+        tone(notes[i]*2, i*0.085 + 0.01, 0.30, 0.018, 'sine');
+      }
+      tone(392, 0.02, 0.9, 0.045, 'triangle');
+      tone(1568, 0.36, 0.7, 0.03, 'sine');
+      noise(0.30, 0.34, 5200, 1.1, 0.028);
+    } else if(name === 'next'){
+      tone(659, 0, 0.14, 0.05, 'sine');
+      tone(880, 0.10, 0.18, 0.045, 'sine');
+    } else {
+      tone(660, 0, 0.07, 0.05, 'sine');
+    }
+  }
+
+  /* =========================================================
+     도우미
+     ========================================================= */
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function won(n){ return fmt(n) + '원'; }
+  function trayTotal(){
+    var s = 0;
+    for(var i=0;i<state.tray.length;i++){ s += state.tray[i].d; }
+    return s;
+  }
+
+  /* =========================================================
+     문제 만들기
+     ========================================================= */
+  function pickProblem(level){
+    var L = LEVELS[level];
+    var pool = L.pool;
+    var a, b;
+    if(L.count === 1){
+      var prev = state.problem && state.problem.items ? state.problem.items[0].name : null;
+      var tries = 0;
+      do{
+        a = pool[Math.floor(Math.random()*pool.length)];
+        tries++;
+      }while(pool.length > 1 && a.name === prev && tries < 12);
+      return { items:[a], price:a.price };
+    }
+    var tries2 = 0;
+    do{
+      a = pool[Math.floor(Math.random()*pool.length)];
+      b = pool[Math.floor(Math.random()*pool.length)];
+      tries2++;
+    }while(tries2 < 40 && (a === b || a.art === b.art));
+    return { items:[a,b], price:a.price + b.price };
+  }
+
+  /* =========================================================
+     렌더
+     ========================================================= */
+  function renderCards(){
+    var p = state.problem;
+    var two = p.items.length > 1;
+    cardsEl.className = 'cards' + (two ? ' two' : '');
+    var html = '';
+    for(var i=0;i<p.items.length;i++){
+      var it = p.items[i];
+      if(i > 0) html += '<div class="plus" aria-hidden="true">+</div>';
+      html += '<div class="card">' +
+                '<div class="art">' + (ART[it.art] || '') + '</div>' +
+                '<div class="nm">' + it.name + '</div>' +
+                '<div class="ptag">' + won(it.price) + '</div>' +
+              '</div>';
+    }
+    cardsEl.innerHTML = html;
+  }
+
+  function renderWallet(){
+    var L = LEVELS[state.level];
+    var html = '';
+    for(var i=0;i<L.denoms.length;i++){
+      var d = L.denoms[i];
+      var m = MONEY[d];
+      html += '<button class="wbtn" type="button" data-d="' + d + '" aria-label="' + m.label + ' 넣기">' +
+                '<span class="wrap">' + m.art + '</span>' +
+                '<span class="cnt" data-cnt="' + d + '">×' + state.stock[d] + '</span>' +
+              '</button>';
+    }
+    walletEl.innerHTML = html;
+    walletEl.style.gridTemplateColumns = 'repeat(' + L.denoms.length + ', minmax(0,1fr))';
+    updateWalletCounts();
+  }
+
+  function updateWalletCounts(){
+    var btns = walletEl.querySelectorAll('.wbtn');
+    for(var i=0;i<btns.length;i++){
+      var d = Number(btns[i].getAttribute('data-d'));
+      var c = state.stock[d] || 0;
+      var el = btns[i].querySelector('.cnt');
+      if(el) el.textContent = '×' + c;
+      btns[i].classList.toggle('out', c <= 0);
+    }
+  }
+
+  function renderTray(){
+    var html = '';
+    for(var i=0;i<state.tray.length;i++){
+      var it = state.tray[i];
+      var m = MONEY[it.d];
+      html += '<button class="m ' + m.kind + '" type="button" data-uid="' + it.uid + '" aria-label="' + m.label + ' 되돌리기">' + m.art + '</button>';
+    }
+    moneyRow.innerHTML = html;
+    trayEl.classList.toggle('has', state.tray.length > 0);
+    updateTotal();
+  }
+
+  function updateTotal(){
+    var t = trayTotal();
+    if(state.hint){
+      totalNum.textContent = won(t);
+      chipEl.classList.remove('off');
+      chipEl.setAttribute('aria-pressed', 'true');
+    }else{
+      totalNum.textContent = '•••';
+      chipEl.classList.add('off');
+      chipEl.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  function setMsg(kind, title, sub){
+    msgrow.className = 'msgrow' + (kind ? ' ' + kind : '');
+    msgT.textContent = title;
+    msgS.textContent = sub || '';
+  }
+
+  function prompt(){
+    var L = LEVELS[state.level];
+    setMsg('', L.tip, L.sub);
+  }
+
+  /* =========================================================
+     조작
+     ========================================================= */
+  function addMoney(d){
+    if(state.done) return;
+    if((state.stock[d] || 0) <= 0){
+      var btn = walletEl.querySelector('.wbtn[data-d="' + d + '"]');
+      if(btn){ btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope'); }
+      sfx('nope');
+      return;
+    }
+    state.stock[d]--;
+    state.tray.push({d:d, uid:state.uid++});
+    if(!state.firstTap){ state.firstTap = true; walletEl.classList.remove('first'); }
+    sfx(MONEY[d].kind === 'coin' ? 'coin' : 'bill');
+    updateWalletCounts();
+    renderTray();
+    if(msgrow.className !== 'msgrow') prompt();
+  }
+
+  function removeMoney(uid){
+    if(state.done) return;
+    for(var i=0;i<state.tray.length;i++){
+      if(state.tray[i].uid === uid){
+        var d = state.tray[i].d;
+        state.tray.splice(i,1);
+        state.stock[d] = (state.stock[d] || 0) + 1;
+        sfx('back');
+        updateWalletCounts();
+        renderTray();
+        if(msgrow.className !== 'msgrow') prompt();
+        return;
+      }
+    }
+  }
+
+  function resetTray(silent){
+    for(var i=0;i<state.tray.length;i++){
+      var d = state.tray[i].d;
+      state.stock[d] = (state.stock[d] || 0) + 1;
+    }
+    state.tray = [];
+    renderTray();
+    updateWalletCounts();
+    if(!silent) sfx('back');
+  }
+
+  /* ---------- 확인 ---------- */
+  function check(){
+    if(state.done) return;
+    var total = trayTotal();
+    var price = state.price;
+    if(total === 0){
+      setMsg('warn', '아직 하나도 안 냈어요', '지갑에서 동전을 골라 쟁반에 올려 보세요');
+      sfx('need');
+      shake(trayEl);
+      return;
+    }
+    if(total === price){ success(); return; }
+    if(total < price){
+      var need = price - total;
+      setMsg('warn', won(need) + '이 더 필요해요!', total > 0 ? '쟁반에 ' + won(total) + '이 있어요. 조금만 더!' : '조금 더 올려 볼까요?');
+      sfx('need');
+      shake(trayEl);
+      return;
+    }
+    var over = total - price;
+    setMsg('warn', won(over) + '이 남아요!', '거스름돈이에요. 돈 하나를 빼 볼까요?');
+    sfx('over');
+    shake(trayEl);
+  }
+
+  function shake(el){
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  }
+
+  function success(){
+    state.done = true;
+    state.stars++;
+    save();
+    var pr = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    setMsg('ok', pr[0], pr[1] + ' · 별 +1');
+    sfx('win');
+    trayEl.classList.add('done');
+    walletEl.classList.add('done');
+    payBtn.textContent = '다음 간식 →';
+    payBtn.classList.add('next');
+    burst();
+    stamp();
+    bumpStar();
+  }
+
+  function bumpStar(){
+    starNum.textContent = String(state.stars);
+    plaqueEl.classList.remove('bump'); void plaqueEl.offsetWidth; plaqueEl.classList.add('bump');
+  }
+
+  function burst(){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var host = document.createElement('div');
+    host.className = 'burst';
+    var colors = ['#2B5B9E','#C9A227','#D4607F','#2F6F5C','#D08A3A','#E8C558','#7FB3D5'];
+    for(var i=0;i<22;i++){
+      var s = document.createElement('i');
+      var a = (Math.PI*2*i)/22 + Math.random()*0.35;
+      var dist = 60 + Math.random()*120;
+      s.style.setProperty('--tx', (Math.cos(a)*dist).toFixed(1) + 'px');
+      s.style.setProperty('--ty', (Math.sin(a)*dist).toFixed(1) + 'px');
+      s.style.setProperty('--r', (Math.random()*640-320).toFixed(0) + 'deg');
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = (Math.random()*0.13).toFixed(2) + 's';
+      var sz = 6 + Math.random()*8;
+      s.style.width = sz.toFixed(1) + 'px';
+      s.style.height = (sz*0.7).toFixed(1) + 'px';
+      host.appendChild(s);
+    }
+    shopEl.appendChild(host);
+    setTimeout(function(){ if(host.parentNode) host.parentNode.removeChild(host); }, 1700);
+  }
+
+  function stamp(){
+    var old = shopEl.querySelector('.stamp');
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('div');
+    el.className = 'stamp';
+    el.textContent = '딱 맞았어요!';
+    shopEl.appendChild(el);
+    void el.offsetWidth;
+    el.classList.add('go');
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1800);
+  }
+
+  /* =========================================================
+     진행
+     ========================================================= */
+  function newProblem(){
+    state.done = false;
+    state.tray = [];
+    var L = LEVELS[state.level];
+    state.stock = {};
+    for(var k in L.stock){ state.stock[k] = L.stock[k]; }
+    state.problem = pickProblem(state.level);
+    state.price = state.problem.price;
+    state.firstTap = false;
+
+    trayEl.classList.remove('done');
+    walletEl.classList.remove('done');
+    payBtn.textContent = '계산하기';
+    payBtn.classList.remove('next');
+
+    renderCards();
+    renderWallet();
+    renderTray();
+    prompt();
+    walletEl.classList.add('first');
+    clearTimeout(newProblem._t);
+    newProblem._t = setTimeout(function(){ walletEl.classList.remove('first'); }, 6000);
+  }
+
+  function setLevel(n){
+    if(state.level === n && state.problem) return;
+    state.level = n;
+    save();
+    for(var i=0;i<lvBtns.length;i++){
+      lvBtns[i].classList.toggle('on', Number(lvBtns[i].getAttribute('data-lv')) === n);
+    }
+    newProblem();
+    sfx('next');
+  }
+
+  /* =========================================================
+     이벤트
+     ========================================================= */
+  walletEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.wbtn') : null;
+    if(!b) return;
+    var d = Number(b.getAttribute('data-d'));
+    if(d) addMoney(d);
+  });
+
+  moneyRow.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.m') : null;
+    if(!b) return;
+    removeMoney(Number(b.getAttribute('data-uid')));
+  });
+
+  chipEl.addEventListener('click', function(){
+    state.hint = !state.hint;
+    save();
+    updateTotal();
+    sfx('ui');
+  });
+
+  payBtn.addEventListener('click', function(){
+    if(state.done){
+      sfx('next');
+      newProblem();
+    }else{
+      check();
+    }
+  });
+
+  resetBtn.addEventListener('click', function(){
+    if(state.done){ return; }
+    resetTray(false);
+    prompt();
+  });
+
+  sndBtn.addEventListener('click', function(){
+    state.sound = !state.sound;
+    sndBtn.classList.toggle('muted', !state.sound);
+    save();
+    if(state.sound){ audioReady(); sfx('ui'); }
+  });
+
+  for(var i=0;i<lvBtns.length;i++){
+    (function(btn){
+      btn.addEventListener('click', function(){
+        setLevel(Number(btn.getAttribute('data-lv')));
+      });
+    })(lvBtns[i]);
+  }
+
+  /* 첫 터치에 오디오 열기 (iOS 정책) */
+  document.addEventListener('pointerdown', function once(){
+    audioReady();
+    document.removeEventListener('pointerdown', once, true);
+  }, true);
+
+  /* 확대 / 더블탭 / 길게 누르기 방지 */
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+  document.addEventListener('dblclick', function(e){ e.preventDefault(); });
+  document.addEventListener('contextmenu', function(e){
+    if(e.target.closest && e.target.closest('.app')) e.preventDefault();
+  });
+
+  /* =========================================================
+     시작
+     ========================================================= */
+  load();
+  if(!state.sound) sndBtn.classList.add('muted');
+  starNum.textContent = String(state.stars);
+  for(var j=0;j<lvBtns.length;j++){
+    lvBtns[j].classList.toggle('on', Number(lvBtns[j].getAttribute('data-lv')) === state.level);
+  }
+  newProblem();
+
+  /* 디버그/검증용 */
+  window.__market = {
+    state: state,
+    total: trayTotal,
+    add: addMoney,
+    remove: removeMoney,
+    check: check,
+    level: setLevel,
+    next: newProblem,
+    price: function(){ return state.price; }
+  };
+})();
+</script>
+</body>
+</html>
